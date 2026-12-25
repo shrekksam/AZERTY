@@ -2,7 +2,7 @@ using OkScript.Domain.Workflows;
 
 namespace OkScript.Application.Workflows;
 
-public sealed class WorkflowEngine(WorkerManager workers) : IAsyncDisposable
+public sealed class WorkflowEngine(WorkerManager workers) : IAsyncDisposable, IWorkflowExecutionEngine
 {
     private readonly WorkerManager _workers = workers ?? throw new ArgumentNullException(nameof(workers));
     private readonly WorkflowContextFactory _contexts = new();
