@@ -26,7 +26,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-20.3 | 2.0 | Securite | done | `Infrastructure/Security` : `ISecretProtector`/`DpapiSecretProtector` (DPAPI utilisateur, entropie optionnelle), `SecretStore` (fichier chiffre, jamais de clair), `ISensitiveDataRedactor`/`SensitiveDataRedactor` (Bearer, affectations, JSON, URL, exceptions) branche dans `DiagnosticLogger`, `PathValidationService` (repertoires autorises, traversee refusee), `CommandValidationService` (executables autorises, serial ADB explicite, caracteres de shell et commandes interdites), `SecurityPolicy` + `ScriptExecutionPolicy` (apercu par defaut, `run_code` desactive par defaut) ; 18 tests. |
 | LOT-20.4 | 2.0 | Isolation multi-appareils | done | `Application/Devices` : `IDeviceExecutionCoordinator`/`DeviceExecutionCoordinator`, `DeviceExecutionLockManager` (verrou par serial, refus ou attente bornee), `DeviceCancellationRegistry` (annulation par execution ou par appareil), `DeviceExecutionContextFactory` (contexte et variables isoles), `DeviceFailurePolicy` (erreurs isolees, pas de rejeu automatique) ; `IWorkflowExecutionEngine` implemente par `WorkflowEngine` ; 16 tests. |
 | LOT-20.5 | 2.0 | MCP et Python | done | `Infrastructure/Mcp` : `McpConnectionDiscovery` (port depuis `logs/mcp/connections/<pid>-<port>.json`, loopback + Bearer + projet), `McpHealthMonitor`/`IMcpHealthMonitor`, `McpCapabilityRegistry` (outils reellement exposes), `McpRequestTimeoutPolicy`, `McpReconnectPolicy` (tentatives bornees, backoff plafonne) ; `Infrastructure/Python` : `PythonProcessSupervisor`/`IPythonProcessSupervisor`, `IPythonProcessLauncher` (implemente par `PythonRuntimeManager`), `PythonOutputCollector` (stdout/stderr bornes et masques), `PythonRestartPolicy`, `PythonRuntimeHealth` ; 19 tests. Aucun test reel MCP/Python ; supervision non branchee dans l'interface. |
-| LOT-20.6 | 2.0 | Qualification Windows | pending | |
+| LOT-20.6 | 2.0 | Qualification Windows | done | 8 scripts dans `scripts/` : `Test-Environment.ps1`, `Test-DotNetBuild.ps1`, `Test-AllProjects.ps1`, `Test-PythonEnvironment.ps1`, `Test-AdbConnection.ps1`, `Test-LdPlayerInstallation.ps1` (ldconsole/adb, instances, correspondance index/serial), `Test-McpConnection.ps1` (decouverte `<pid>-<port>.json`, Bearer, initialize + tools/list, jeton masque), `Invoke-ReleaseValidation.ps1` (synthese, rapport optionnel). Convention : 0 OK, 1 ECHEC, 2 NON VERIFIE. Execution reelle : 3 OK (environnement, build, tests), 0 ECHEC, 3 NON VERIFIE (ADB sans appareil, LDPlayer instances arretees, MCP non lance). |
 | LOT-21.1 | 2.1 | Projet API | pending | |
 | LOT-21.2 | 2.1 | Evenements temps reel | pending | |
 | LOT-21.3 | 2.1 | Interface Web | pending | Decision humaine requise (framework Web). |
@@ -46,6 +46,10 @@ Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 
 
 Verifiee le 2026-12-25 : base SQLite versionnee, migrations 001-003, contrats et depots, `RecoveryEngine`, build 0 avertissement, 172 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-19.1 demarre. Voir `docs/GATE-v1.8.md`.
 
+## Porte v1.9 -> v2.0
+
+Verifiee le 2026-12-25 : migration .NET 10, composition applicative, reduction de MainWindow, securite, isolation multi-appareils, MCP/Python, scripts de qualification ; build 0 avertissement, 325 tests .NET, 13 tests Python ; qualification automatisee partielle (ADB, LDPlayer demarre et MCP non verifies sur machine reelle). **En attente de validation humaine** ; voir `docs/GATE-v2.0.md`.
+
 ## Porte v1.8 -> v1.9
 
 Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurrence et interface WPF du planificateur (verifiee a l'ecran), build 0 avertissement, 231 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-20.0 demarre. Voir `docs/GATE-v1.9.md`.
@@ -59,6 +63,15 @@ Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurre
 - Mode apercu : case « Autoriser l'execution reelle » decochee par defaut, message d'apercu affiche, execution reelle non declenchee.
 - Corrige apres verification : en-tetes de grilles et cases a cocher illisibles (texte sombre sur fond sombre) ; zone « Workflow JSON » reduite a un carre a cote du bouton « … » ; bouton « Fermer » et panneau d'en-tete etires ; formulaire coupe obligeant a defiler pour enregistrer ; message de statut non mis a jour apres enregistrement/suppression ; colonnes trop etroites (nom et identifiant tronques), affichage du nom de fichier du workflow.
 - Base de test creee puis supprimee apres verification (aucune donnee utilisateur modifiee).
+
+## Validation executee (LOT-20.6)
+
+- `scripts/Invoke-ReleaseValidation.ps1` execute sur la machine : Environnement OK, Build .NET (Debug + Release) OK 0 avertissement, Tests .NET 325/325 + Python 13/13 + XAML 16/16 + JSON 7/7 OK (avertissement TD-01), ADB NON VERIFIE (adb present, aucun appareil connecte), Installation LDPlayer NON VERIFIE (ldconsole et adb presents, 2 instances declarees `#0 LDREEL` et `#1 LDPlayer-1`, aucune demarree), Connexion MCP NON VERIFIE (repertoire `logs/mcp/connections` absent). Code de sortie 0 (aucun echec, 3 non verifies).
+- `Test-Environment.ps1` : OS Windows 10.0.26300, PowerShell 5.1, SDK .NET 10.0.405 (et 9.x), runtimes 10.x presents, Python 3.14.11, git 2.54.0 ; code 0.
+- `Test-AdbConnection.ps1` : resolution de `C:\LDPlayer\LDPlayer9\adb.exe`, `adb devices -l` execute, aucun appareil -> code 2.
+- `Test-LdPlayerInstallation.ps1` : `ldconsole list2` execute, 2 instances arretees -> code 2.
+- `Test-McpConnection.ps1` : repertoire de connexions absent -> code 2.
+- Non verifie : correspondance reelle index <-> serial ADB, requetes MCP reelles (le script n'a pas rencontre de serveur), runtime Python reel.
 
 ## Validation executee (LOT-20.5)
 
