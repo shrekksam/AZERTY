@@ -10,7 +10,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-17.3 | 1.7 | IF / ELSE, LOOP, WAIT et VERIFY | done | ControlFlowEngine, 4 executeurs, limites/guard, non-rejeu tactile apres timeout, 16 tests. |
 | LOT-17.4 | 1.7 | Integration YOLO et OCR | done | IVisionAnalysisService, McpVisionAnalysisService, timeout/validation/serial, handler Python, 12 tests .NET + 10 tests Python. |
 | LOT-17.5 | 1.7 | GraphCompiler et compatibilite v1.6 | done | GraphCompiler (cycles, boucles, ports), compatibilite v1.6, migrator et convertisseur JSON, 12 tests. |
-| LOT-17.6 | 1.7 | Editeur graphique WPF | pending | |
+| LOT-17.6 | 1.7 | Editeur graphique WPF | done | Modele d'edition, ViewModels, controles WPF, fenetre editeur, navigation, 10 tests ; interface non vue visuellement. |
 | LOT-18.1 | 1.8 | Infrastructure SQLite | pending | |
 | LOT-18.2 | 1.8 | Migrations SQL | pending | |
 | LOT-18.3 | 1.8 | Contrats de persistance | pending | |
@@ -37,6 +37,16 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-23.2 | 2.3 | Migrations SQLite | pending | |
 | LOT-23.3 | 2.3 | Rapports | pending | |
 | LOT-23.4 | 2.3 | Dashboard Analytics WPF | pending | |
+
+## Porte v1.6 -> v1.7
+
+Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 avertissement, 125 tests .NET, 13 tests Python. **En attente de validation humaine** avant LOT-18.1. Voir `docs/GATE-v1.7.md`.
+
+## Validation executee (LOT-17.6)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 125/125. Tests Python : 13/13.
+- JSON 7/7, XML/XAML 14/14. Interface WPF non ouverte a l'ecran.
 
 ## Validation executee (LOT-17.5)
 

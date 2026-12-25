@@ -194,6 +194,12 @@ public partial class WorkflowEditorWindow : Window
         if (dialog.ShowDialog(this) == true) LoadFile(dialog.FileName);
     }
 
+    private void OpenGraphEditor_Click(object sender, RoutedEventArgs e)
+    {
+        var editor = new OkScript.App.Views.WorkflowGraphEditor(_currentPath) { Owner = this };
+        editor.ShowDialog();
+    }
+
     private void LoadFile(string path)
     {
         var definition = WorkflowDefinitionLoader.LoadAsync(path).GetAwaiter().GetResult();

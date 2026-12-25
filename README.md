@@ -146,3 +146,10 @@ La surveillance continue accepte désormais un jeton d’annulation par serial A
 Le dashboard LDPlayer ouvre désormais un éditeur WPF permettant de créer et modifier les workflows JSON compatibles avec les workers existants. L'éditeur sait ajouter les actions ADB `tap`, `swipe`, `keyevent`, `capture`, les tâches Python et l'analyse d'image, puis valider et enregistrer le JSON.
 
 Les opérateurs conditionnels SI/ALORS/SINON, les boucles et les branches ne sont pas encore disponibles dans le moteur d'exécution ; ils ne sont donc pas simulés par l'éditeur.
+
+
+## v1.7 — Graphe exécutable, conditions et éditeur graphique
+
+Le moteur commun compile des graphes de workflow (`WorkflowGraph`, schema 2) et exécute les noeuds `start`, `end`, `ldplayer-adb`, `okscript-task`, `vision-analyze`, `if`, `loop`, `wait` et `verify`. Les conditions (variable, comparaison, YOLO, OCR) sont évaluées avec timeout et annulation. Les limites par défaut sont 10 000 noeuds, 100 itérations par boucle, 1 heure d'exécution et 5 minutes par WAIT. Les workflows v1.6 (`steps`) restent importables et migrés automatiquement. Une action tactile dont le résultat est inconnu après timeout n'est jamais rejouée.
+
+L'éditeur graphique s'ouvre depuis « Éditeur graphique » dans la fenêtre principale, le tableau de bord LDPlayer ou l'éditeur v1.6. Il propose palette de blocs, déplacement, ports/connexions, propriétés JSON, zoom, validation, enregistrement JSON et coloration d'état d'exécution. Le mode aperçu reste par défaut : l'éditeur n'appelle jamais ADB ni Python. Voir `docs/GATE-v1.7.md` pour l'état de la porte de version.

@@ -17,6 +17,7 @@
                 <TextBlock Text="Construire, valider et enregistrer un scénario JSON" FontSize="21" FontWeight="SemiBold" Margin="0,5,0,0"/>
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Éditeur graphique…" Padding="14,8" Margin="4" Click="OpenGraphEditor_Click"/>
                 <Button Content="Ouvrir JSON…" Padding="14,8" Margin="4" Click="Open_Click"/>
                 <Button Content="Enregistrer sous…" Padding="14,8" Margin="4" Click="Save_Click"/>
             </StackPanel>

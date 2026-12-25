@@ -1,0 +1,8 @@
+<UserControl x:Class="OkScript.App.Controls.WorkflowConnectionControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Canvas>
+        <Line X1="{Binding StartX}" Y1="{Binding StartY}" X2="{Binding EndX}" Y2="{Binding EndY}"
+              Stroke="#4F8CFF" StrokeThickness="2" StrokeDashArray="4 2"/>
+    </Canvas>
+</UserControl>

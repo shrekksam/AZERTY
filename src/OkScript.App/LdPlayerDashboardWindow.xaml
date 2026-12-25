@@ -40,6 +40,7 @@
                     <TextBlock Text="Sélectionnez plusieurs lignes avec Ctrl ou Maj. Le workflow modèle doit cibler device_serial = &quot;*&quot;." Foreground="#A9B8CB" TextWrapping="Wrap" Margin="0,0,0,10"/>
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="OpenWorkflowEditorButton" Content="Éditeur workflow" Padding="12,9" Margin="0,0,8,0" Click="OpenWorkflowEditor_Click"/>
+                        <Button x:Name="OpenGraphEditorButton" Content="Éditeur graphique" Padding="12,9" Margin="0,0,8,0" Click="OpenGraphEditor_Click"/>
                         <Button x:Name="ChooseWorkflowButton" Content="Choisir workflow JSON" Padding="12,9" Margin="0,0,8,0" Click="ChooseWorkflow_Click"/>
                         <Button x:Name="RunMultiWorkflowButton" Content="Exécuter sur la sélection" Padding="12,9" Click="RunMultiWorkflow_Click"/>
                     </StackPanel>

@@ -84,10 +84,10 @@ foreach ($f in $ldplayer) {
     $i = 0
     foreach ($line in $lines) {
         $i++
-        if ($line -match '"-s"' -and $line -notmatch 'serial') {
+        if ($line -cmatch '"-s"' -and $line -notmatch 'serial') {
             $failures.Add("Argument -s sans serial explicite : $($f.FullName):$i")
         }
-        if ($line -match '"adb"\s*,' -and $line -notmatch '--index|serial') {
+        if ($line -cmatch '"adb"\s*,' -and $line -notmatch '--index|serial') {
             $failures.Add("Commande adb potentiellement sans serial : $($f.FullName):$i")
         }
     }

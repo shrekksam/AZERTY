@@ -22,5 +22,5 @@
 | TD-11 | App WPF | [x] 17.6 : editeur graphique livre ; `WorkflowEditorWindow` v1.6 conserve. | 17.6 |
 | TD-12 | LDPlayer | Chemin `C:\LDPlayer\LDPlayer9` code en dur comme valeur par defaut ; association index/serial a valider sur machine reelle. | 20.6 |
 | TD-13 | Build | Machine sans SDK .NET 8 : compilation `net8.0` via SDK 10 et packs de reference restaures. | 20.0 |
-| TD-14 | Tests | Couverture limitee a Infrastructure.Tests ; pas de projet de tests Application/Domain. | 17.x |
+| TD-14 | Tests | Tests ajoutes dans Infrastructure.Tests ; pas de projet de tests Application/Domain separe. | 20.0 |
 | TD-15 | CI/Qualification | Pas de scripts de qualification Windows/ADB/LDPlayer/MCP. | 20.6 |

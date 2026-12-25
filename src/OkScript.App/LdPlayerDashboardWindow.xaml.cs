@@ -122,6 +122,12 @@ public partial class LdPlayerDashboardWindow : Window
         }
     }
 
+    private void OpenGraphEditor_Click(object sender, RoutedEventArgs e)
+    {
+        var editor = new OkScript.App.Views.WorkflowGraphEditor(_workflowPath) { Owner = this };
+        editor.ShowDialog();
+    }
+
     private void ChooseWorkflow_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog { Filter = "Workflow ADB JSON (*.json)|*.json", CheckFileExists = true };

@@ -191,6 +191,12 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) == true) WorkflowPathTextBox.Text = dialog.FileName;
     }
 
+    private void OpenGraphEditor_Click(object sender, RoutedEventArgs e)
+    {
+        var editor = new OkScript.App.Views.WorkflowGraphEditor(WorkflowPathTextBox.Text.Trim().Trim('"')) { Owner = this };
+        editor.Show();
+    }
+
     private async void RunWorkflow_Click(object sender, RoutedEventArgs e)
     {
         var engine = _workflowEngine;
