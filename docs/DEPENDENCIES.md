@@ -9,6 +9,7 @@
 | `OkScript.Infrastructure` | `OkScript.Domain`, `OkScript.Application` |
 | `OkScript.App` | `OkScript.Domain`, `OkScript.Application`, `OkScript.Infrastructure` |
 | `OkScript.Infrastructure.Tests` | `OkScript.Infrastructure`, `OkScript.Application` |
+| `OkScript.App.Tests` | `OkScript.App`, `OkScript.Application` (cible `net10.0-windows`, WPF) |
 
 Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectReferences.ps1`.
 
@@ -40,5 +41,5 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 
 ## Tests existants
 
-- `dotnet test OkScript.sln -c Release` : 231 tests xUnit.
+- `dotnet test OkScript.sln -c Release` : 260 tests xUnit (248 Infrastructure.Tests + 12 App.Tests).
 - `python -m pytest integration/python/tests tests/python -v` : 13 tests Python.

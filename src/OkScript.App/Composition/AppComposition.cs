@@ -1,5 +1,7 @@
 using System.IO;
 using OkScript.App.Scheduling;
+using OkScript.App.Services;
+using OkScript.App.ViewModels;
 using OkScript.Application.Composition;
 using OkScript.Application.Persistence;
 using OkScript.Application.Recovery;
@@ -48,6 +50,26 @@ public sealed class AppComposition : IAsyncDisposable
         Services.AddSingleton(p => new RecoveryService(p.GetRequiredService<RecoveryEngine>(), p.GetRequiredService<IPersistenceInitializer>()));
         Services.AddSingleton(p => new SchedulerService(() => p.GetRequiredService<WorkflowEngineAccessor>().Current));
 
+        // Main window services (view model depends only on these contracts).
+        Services.AddSingleton<IAppLog>(p => new AppLog(p.GetRequiredService<DiagnosticLogger>()));
+        Services.AddSingleton(p => new McpConnectionService(
+            p.GetRequiredService<WorkflowEngineAccessor>(),
+            p.GetRequiredService<LdPlayerManager>(),
+            p.GetRequiredService<AdbBinaryCaptureService>(),
+            p.GetRequiredService<IAppLog>()));
+        Services.AddSingleton<IMcpConnectionService>(p => p.GetRequiredService<McpConnectionService>());
+        Services.AddSingleton<IWorkflowRunner>(p => new WorkflowRunner(p.GetRequiredService<WorkflowEngineAccessor>()));
+        Services.AddSingleton<IWorkerHealthMonitor>(p => new WorkerHealthMonitor(p.GetRequiredService<IMcpConnectionService>()));
+        Services.AddSingleton<IDiagnosticExportService>(p => new DiagnosticExportService(
+            p.GetRequiredService<DiagnosticLogger>(), p.GetRequiredService<IWorkerHealthMonitor>()));
+        Services.AddSingleton<IWorkflowFileService>(_ => new WorkflowFileService());
+        Services.AddSingleton<ILdPlayerService>(p => new LdPlayerService(
+            p.GetRequiredService<LdPlayerManager>(), p.GetRequiredService<AdbBinaryCaptureService>()));
+        Services.AddSingleton<IDialogService>(_ => new DialogService());
+        Services.AddSingleton<IWindowPresenter>(_ => new WpfWindowPresenter(this));
+        Services.AddSingleton<IWindowNavigationService>(p => new WindowNavigationService(
+            p.GetRequiredService<IWindowPresenter>(), p.GetRequiredService<IAppLog>()));
+
         Host.AddHostedService(p => p.GetRequiredService<RecoveryService>());
         Host.AddHostedService(p => p.GetRequiredService<SchedulerService>());
     }
@@ -62,6 +84,19 @@ public sealed class AppComposition : IAsyncDisposable
     public WorkflowEngineAccessor WorkflowEngines => Services.GetRequiredService<WorkflowEngineAccessor>();
     public RecoveryService Recovery => Services.GetRequiredService<RecoveryService>();
     public SchedulerService Scheduler => Services.GetRequiredService<SchedulerService>();
+    public McpConnectionService Mcp => Services.GetRequiredService<McpConnectionService>();
+
+    /// <summary>Builds the main window view model from the registered services.</summary>
+    public MainWindowViewModel CreateMainWindowViewModel() => new(
+        Services.GetRequiredService<IMcpConnectionService>(),
+        Services.GetRequiredService<IDialogService>(),
+        Services.GetRequiredService<IWindowNavigationService>(),
+        Services.GetRequiredService<IWorkflowFileService>(),
+        Services.GetRequiredService<IWorkerHealthMonitor>(),
+        Services.GetRequiredService<IDiagnosticExportService>(),
+        Services.GetRequiredService<ILdPlayerService>(),
+        Services.GetRequiredService<IWorkflowRunner>(),
+        Services.GetRequiredService<IAppLog>());
 
     /// <summary>Token cancelled when the application stops; windows link their work to it.</summary>
     public CancellationToken StoppingToken => Host.StoppingToken;

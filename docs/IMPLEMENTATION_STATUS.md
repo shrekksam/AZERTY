@@ -22,7 +22,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-19.4 | 1.9 | Concurrence et interface | done | Migrations serialisees (`BEGIN IMMEDIATE` + re-verification), 5 tests de concurrence SQLite/moteur ; `SchedulerWindow` WPF, `SchedulerService`, `WorkflowJobExecutor`, `LdPlayerDeviceInventory`, bouton Planificateur dans MainWindow ; interface verifiee a l'ecran le 2026-12-25 (en-tetes lisibles, formulaire complet, file de taches, pause/reprise, mode apercu). |
 | LOT-20.0 | 2.0 | Migration .NET 10 | done | Cibles `net10.0` / `net10.0-windows`, `LangVersion 14.0`, `Microsoft.Data.Sqlite` 10.0.16 epingle ; build Debug/Release 0 avertissement, 231 tests, publication win-x64 verifiee (l'executable publie demarre). |
 | LOT-20.1 | 2.0 | Composition applicative | done | `Application/Composition` : `ApplicationServiceProvider` (singletons/transients, detection de cycle, liberation en ordre inverse), `IApplicationHost`/`ApplicationComposition` (demarrage unique idempotent, arret centralise, `StoppingToken`, etat `faulted`), `RecoveryService` heberge ; `AppComposition` racine WPF (provider, services heberges, `App.xaml.cs` demarre et arrete) ; `PythonRuntimeManager` (demarrage unique serialise), `McpClient` (liberation idempotente), `WorkerManager`/`WorkflowEngine` (`IAsyncDisposable`), `SchedulerService` (init unique, `IApplicationHostedService`), tokens lies a l'arret ; 17 tests. |
-| LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | pending | |
+| LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | done | `MainWindow` deplace dans `Views/` (vue mince, plus aucun acces Infrastructure) ; `ViewModels/MainWindowViewModel.cs` sans WPF ; `Services/` : `WindowNavigationService` + `IWindowPresenter`/`WpfWindowPresenter`, `DialogService`, `McpConnectionService`, `WorkflowRunner`, `WorkerHealthMonitor`, `DiagnosticExportService`, `WorkflowFileService`, `LdPlayerService`, `AppLog` ; nouveau projet `tests/OkScript.App.Tests` (12 tests). `LdPlayerDashboardWindow` garde ses acces Infrastructure (TD-01 partiel). |
 | LOT-20.3 | 2.0 | Securite | pending | |
 | LOT-20.4 | 2.0 | Isolation multi-appareils | pending | |
 | LOT-20.5 | 2.0 | MCP et Python | pending | |
@@ -59,6 +59,13 @@ Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurre
 - Mode apercu : case « Autoriser l'execution reelle » decochee par defaut, message d'apercu affiche, execution reelle non declenchee.
 - Corrige apres verification : en-tetes de grilles et cases a cocher illisibles (texte sombre sur fond sombre) ; zone « Workflow JSON » reduite a un carre a cote du bouton « … » ; bouton « Fermer » et panneau d'en-tete etires ; formulaire coupe obligeant a defiler pour enregistrer ; message de statut non mis a jour apres enregistrement/suppression ; colonnes trop etroites (nom et identifiant tronques), affichage du nom de fichier du workflow.
 - Base de test creee puis supprimee apres verification (aucune donnee utilisateur modifiee).
+
+## Validation executee (LOT-20.2)
+
+- Build Debug/Release : 0 avertissement, 0 erreur. Tests .NET : 260/260 (248 Infrastructure + 12 App.Tests).
+- Verifie : connexion (statut/detail depuis le service, erreur sans exception), journal affiche une seule fois et coupe apres fermeture (pas de double abonnement), chemin de tache invalide refuse, export de diagnostic annule puis ecrit, liberation MCP unique et idempotente, actions d'ouverture deleguees a la navigation, `MainWindowViewModel` sans type WPF ni Infrastructure ; navigation : tableau de bord ouvert une fois puis reactive, chemin d'editeur nettoye, erreur d'ouverture journalisee sans exception.
+- Ecran : `MainWindow` rouverte depuis `App.xaml.cs` (sous-titre .NET 10), rendu identique, bouton « Planificateur » ouvre la fenetre via `WindowNavigationService` avec le `SchedulerService` partage ; second clic active la fenetre existante (pas de doublon) ; fermeture des fenetres puis arret propre du processus (code de sortie par fermeture, `StopAsync` central). Base de test supprimee apres verification.
+- `scripts/Test-ProjectReferences.ps1` : seul `LdPlayerDashboardWindow.xaml.cs` reste signale (TD-01).
 
 ## Validation executee (LOT-20.1)
 

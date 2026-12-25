@@ -1,5 +1,6 @@
 using System.Windows;
 using OkScript.App.Composition;
+using OkScript.App.Views;
 
 namespace OkScript.App;
 
