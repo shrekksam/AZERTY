@@ -1,0 +1,48 @@
+# Etat d'implementation
+
+Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans avertissement et tests applicables sont executes.
+
+| Lot | Version | Titre | Statut | Notes |
+| --- | --- | --- | --- | --- |
+| LOT-PRE-00 | 1.6 | Inventaire | done | Baseline importee, tag `v1.6-baseline`, 6 erreurs de compilation corrigees, docs et scripts d'inventaire crees. |
+| LOT-17.1 | 1.7 | Modele de donnees et contexte | pending | |
+| LOT-17.2 | 1.7 | Moteur de conditions | pending | |
+| LOT-17.3 | 1.7 | IF / ELSE, LOOP, WAIT et VERIFY | pending | |
+| LOT-17.4 | 1.7 | Integration YOLO et OCR | pending | |
+| LOT-17.5 | 1.7 | GraphCompiler et compatibilite v1.6 | pending | |
+| LOT-17.6 | 1.7 | Editeur graphique WPF | pending | |
+| LOT-18.1 | 1.8 | Infrastructure SQLite | pending | |
+| LOT-18.2 | 1.8 | Migrations SQL | pending | |
+| LOT-18.3 | 1.8 | Contrats de persistance | pending | |
+| LOT-18.4 | 1.8 | RecoveryEngine | pending | |
+| LOT-18.5 | 1.8 | Tests | pending | |
+| LOT-19.1 | 1.9 | Modeles | pending | |
+| LOT-19.2 | 1.9 | Moteur | pending | |
+| LOT-19.3 | 1.9 | Migration 004 | pending | |
+| LOT-19.4 | 1.9 | Concurrence et interface | pending | |
+| LOT-20.0 | 2.0 | Migration .NET 10 | pending | |
+| LOT-20.1 | 2.0 | Composition applicative | pending | |
+| LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | pending | |
+| LOT-20.3 | 2.0 | Securite | pending | |
+| LOT-20.4 | 2.0 | Isolation multi-appareils | pending | |
+| LOT-20.5 | 2.0 | MCP et Python | pending | |
+| LOT-20.6 | 2.0 | Qualification Windows | pending | |
+| LOT-21.1 | 2.1 | Projet API | pending | |
+| LOT-21.2 | 2.1 | Evenements temps reel | pending | |
+| LOT-21.3 | 2.1 | Interface Web | pending | Decision humaine requise (framework Web). |
+| LOT-22.1 | 2.2 | ResourceManager | pending | |
+| LOT-22.2 | 2.2 | WorkerPool | pending | |
+| LOT-22.3 | 2.2 | Scheduler adaptatif | pending | |
+| LOT-23.1 | 2.3 | Modele analytique | pending | |
+| LOT-23.2 | 2.3 | Migrations SQLite | pending | |
+| LOT-23.3 | 2.3 | Rapports | pending | |
+| LOT-23.4 | 2.3 | Dashboard Analytics WPF | pending | |
+
+## Validation executee (LOT-PRE-00)
+
+- Build Debug : OK, 0 avertissement, 0 erreur.
+- Build Release : OK, 0 avertissement, 0 erreur.
+- Tests .NET : 50/50.
+- Tests Python : 3/3.
+- JSON : 7/7 valides. XML/XAML : 10/10 valides.
+- Tests LDPlayer/ADB/WPF reels : non executes (machine a qualifier au lot 20.6).

@@ -66,8 +66,8 @@ public sealed class VisualAutomationService(AdbBinaryCaptureService capture, Vis
                     coordinates = coordinates with { X = mapped.X, Y = mapped.Y };
                 }
                 var command = await _input.TapAsync(serial, coordinates.X, coordinates.Y, cancellationToken).ConfigureAwait(false);
-                var result = new VisualDeviceRunResult(serial, command.Success ? "tapped" : "failed", image, tap.Label,
-                    tap.Confidence, coordinates.X, coordinates.Y, command.Success ? "Tap ADB envoyé." : command.StandardError);
+                var result = new VisualDeviceRunResult(serial, command.Success ? "tapped" : "failed", image, coordinates.Label,
+                    coordinates.Confidence, coordinates.X, coordinates.Y, command.Success ? "Tap ADB envoyé." : command.StandardError);
                 progress?.Report(result); return result;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }

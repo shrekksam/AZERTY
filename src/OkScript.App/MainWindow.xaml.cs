@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -84,7 +85,7 @@ public partial class MainWindow : Window
 
         try
         {
-            var info = await _reader.ReadLatestAsync(projectPath, "logs/mcp/connections");
+            var info = await _reader.ReadLatestAsync(projectPath!, "logs/mcp/connections");
             if (info is null)
             {
                 SetRuntimeStatus("Déconnecté", "Aucun fichier de connexion MCP valide trouvé.");

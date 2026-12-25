@@ -273,7 +273,7 @@ public partial class LdPlayerDashboardWindow : Window
             StatusText.Text = allowTap ? "Analyse YOLO et actions ADB autorisées…" : "Mode aperçu : analyse YOLO sans action tactile…";
             var results = await service.ExecuteOnceAsync(serials, _yoloModelPath, TargetLabelText.Text.Trim(), confidence, allowTap,
                 maxParallelism: Math.Min(2, serials.Length), progress: progress, cancellationToken: _visualCancellation.Token);
-            RunSummaryText.Text = $"VISION · {results.Length} appareil(s) traité(s) · {results.Count(r => r.State == "tapped")} tap(s) envoyé(s) · {results.Count(r => r.State == "failed")} échec(s)";
+            RunSummaryText.Text = $"VISION · {results.Count} appareil(s) traité(s) · {results.Count(r => r.State == "tapped")} tap(s) envoyé(s) · {results.Count(r => r.State == "failed")} échec(s)";
             var latestImage = results.FirstOrDefault(r => File.Exists(r.ImagePath))?.ImagePath;
             if (latestImage is not null)
             {
@@ -392,5 +392,6 @@ public sealed class LdPlayerDashboardItem
     public int ProcessId => Instance.ProcessId;
     public string? AdbSerial => Instance.AdbSerial;
     public string? WindowBounds => Instance.WindowBounds;
+    public bool AndroidStarted => Instance.AndroidStarted;
     public string AndroidStatus => Instance.AndroidStarted ? "Démarré" : "Arrêté";
 }

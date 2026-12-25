@@ -1,5 +1,6 @@
 using OkScript.Application.Diagnostics;
 using OkScript.Infrastructure.Diagnostics;
+using Xunit;
 
 namespace OkScript.Infrastructure.Tests;
 
