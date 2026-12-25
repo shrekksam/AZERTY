@@ -5,7 +5,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | Lot | Version | Titre | Statut | Notes |
 | --- | --- | --- | --- | --- |
 | LOT-PRE-00 | 1.6 | Inventaire | done | Baseline importee, tag `v1.6-baseline`, 6 erreurs de compilation corrigees, docs et scripts d'inventaire crees. |
-| LOT-17.1 | 1.7 | Modele de donnees et contexte | pending | |
+| LOT-17.1 | 1.7 | Modele de donnees et contexte | done | Graphe, contexte isole par serial, store de variables, validateur, projection v1.6, 10 tests. |
 | LOT-17.2 | 1.7 | Moteur de conditions | pending | |
 | LOT-17.3 | 1.7 | IF / ELSE, LOOP, WAIT et VERIFY | pending | |
 | LOT-17.4 | 1.7 | Integration YOLO et OCR | pending | |
@@ -37,6 +37,11 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-23.2 | 2.3 | Migrations SQLite | pending | |
 | LOT-23.3 | 2.3 | Rapports | pending | |
 | LOT-23.4 | 2.3 | Dashboard Analytics WPF | pending | |
+
+## Validation executee (LOT-17.1)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 60/60.
 
 ## Validation executee (LOT-PRE-00)
 

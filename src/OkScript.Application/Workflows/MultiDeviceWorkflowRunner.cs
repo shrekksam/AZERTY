@@ -1,7 +1,10 @@
+using OkScript.Domain.Workflows;
+
 namespace OkScript.Application.Workflows;
 
 public sealed record DeviceWorkflowRunResult(
-    string DeviceSerial, string State, IReadOnlyList<WorkflowStepResult> Steps, string? Error = null);
+    string DeviceSerial, string State, IReadOnlyList<WorkflowStepResult> Steps, string? Error = null,
+    WorkflowExecutionContext? Context = null);
 
 public sealed record MultiDeviceWorkflowRunResult(
     string WorkflowName, string State, IReadOnlyList<DeviceWorkflowRunResult> Devices,
@@ -14,6 +17,7 @@ public sealed record MultiDeviceWorkflowRunResult(
 public sealed class MultiDeviceWorkflowRunner(WorkflowEngine engine)
 {
     private readonly WorkflowEngine _engine = engine ?? throw new ArgumentNullException(nameof(engine));
+    private readonly WorkflowContextFactory _contexts = new();
 
     public async Task<WorkflowRunResult> ExecuteAsync(
         WorkflowDefinition definition,
@@ -38,6 +42,8 @@ public sealed class MultiDeviceWorkflowRunner(WorkflowEngine engine)
         var lanes = definition.Steps.GroupBy(s => s.DeviceSerial!, StringComparer.OrdinalIgnoreCase).ToArray();
         if (lanes.Length == 0) throw new InvalidDataException("Aucune instance ADB cible n'est définie.");
         var started = DateTimeOffset.UtcNow;
+        var executionId = Guid.NewGuid().ToString("N");
+        var deviceContexts = _contexts.CreateForDevices(executionId, lanes.Select(l => l.Key), cancellationToken);
         using var semaphore = new SemaphoreSlim(definition.MaxParallelism, definition.MaxParallelism);
         var results = new System.Collections.Concurrent.ConcurrentDictionary<string, DeviceWorkflowRunResult>(StringComparer.OrdinalIgnoreCase);
 
@@ -55,16 +61,18 @@ public sealed class MultiDeviceWorkflowRunner(WorkflowEngine engine)
                 };
                 var laneProgress = new InlineProgress<(string StepId, string State, int Attempt)>(p =>
                     progress?.Report((lane.Key, p.StepId, p.State)));
+                var context = deviceContexts[lane.Key];
                 try
                 {
-                    var run = await _engine.ExecuteAsync(laneDefinition, laneProgress, cancellationToken).ConfigureAwait(false);
-                    results[lane.Key] = new DeviceWorkflowRunResult(lane.Key, run.State, run.Steps);
+                    var run = await _engine.ExecuteAsync(laneDefinition, context, laneProgress, cancellationToken).ConfigureAwait(false);
+                    results[lane.Key] = new DeviceWorkflowRunResult(lane.Key, run.State, run.Steps, Context: context);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
+                    context.State = WorkflowExecutionState.Failed;
                     progress?.Report((lane.Key, "*", "failed"));
-                    results[lane.Key] = new DeviceWorkflowRunResult(lane.Key, "failed", Array.Empty<WorkflowStepResult>(), ex.Message);
+                    results[lane.Key] = new DeviceWorkflowRunResult(lane.Key, "failed", Array.Empty<WorkflowStepResult>(), ex.Message, context);
                 }
             }
             finally { semaphore.Release(); }

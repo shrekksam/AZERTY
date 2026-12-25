@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OkScript.Domain.Workflows;
 
 namespace OkScript.Application.Workflows;
 
@@ -68,6 +69,40 @@ public static class WorkflowDefinitionLoader
             if (step.TimeoutSeconds is < 1 or > 86400) throw new InvalidDataException($"Timeout invalide pour '{step.Id}'.");
             if (step.Retries is < 0 or > 5) throw new InvalidDataException($"Nombre de tentatives invalide pour '{step.Id}'.");
         }
+    }
+
+    /// <summary>Loads a v1.6 sequential workflow and projects it onto the shared graph model.</summary>
+    public static async Task<WorkflowGraph> LoadGraphAsync(string path, CancellationToken ct = default)
+    {
+        var definition = await LoadAsync(path, ct).ConfigureAwait(false);
+        return ToGraph(definition, Path.GetFileNameWithoutExtension(path));
+    }
+
+    /// <summary>Projects a v1.6 sequential workflow to a schema-1 graph with linear connections.</summary>
+    public static WorkflowGraph ToGraph(WorkflowDefinition definition, string? graphId = null)
+    {
+        Validate(definition);
+        var id = string.IsNullOrWhiteSpace(graphId) ? ToSlug(definition.Name) : graphId!.Trim();
+        var nodes = definition.Steps
+            .Select(step => WorkflowNode.Create(step.Id, step.Worker.Trim().ToLowerInvariant(), step.Id, step))
+            .ToArray();
+        var connections = new List<WorkflowConnection>();
+        for (var i = 0; i < nodes.Length - 1; i++)
+            connections.Add(new WorkflowConnection(nodes[i].Id, WorkflowPort.Out, nodes[i + 1].Id, WorkflowPort.In));
+        var graph = new WorkflowGraph(1, id, definition.Name, nodes, connections)
+        {
+            Metadata = new WorkflowGraphMetadata(definition.Description, MaxParallelism: definition.MaxParallelism)
+        };
+        new WorkflowGraphValidator().EnsureValid(graph);
+        return graph;
+    }
+
+    private static string ToSlug(string value)
+    {
+        var chars = value.Trim().Select(c => char.IsLetterOrDigit(c) ? char.ToLowerInvariant(c) : '-').ToArray();
+        var slug = new string(chars).Trim('-');
+        while (slug.Contains("--", StringComparison.Ordinal)) slug = slug.Replace("--", "-", StringComparison.Ordinal);
+        return slug.Length == 0 ? "workflow" : slug;
     }
 
     private static bool IsImageFile(string path) =>
