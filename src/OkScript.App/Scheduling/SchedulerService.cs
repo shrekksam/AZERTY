@@ -1,3 +1,4 @@
+using OkScript.Application.Composition;
 using OkScript.Application.Scheduling;
 using OkScript.Application.Workflows;
 using OkScript.Infrastructure.LdPlayer;
@@ -7,13 +8,15 @@ using OkScript.Infrastructure.Persistence.Repositories;
 namespace OkScript.App.Scheduling;
 
 /// <summary>Composes the SQLite scheduler stack (database, repositories, engine) for the WPF window.</summary>
-public sealed class SchedulerService
+public sealed class SchedulerService : IApplicationHostedService
 {
     private readonly SqliteConnectionFactory _factory;
     private readonly ScheduleRepository _schedules;
     private readonly JobRepository _jobs;
     private readonly TaskSchedulerEngine _engine;
+    private readonly SemaphoreSlim _initGate = new(1, 1);
     private bool _allowRealExecution;
+    private bool _initialized;
 
     public SchedulerService(Func<WorkflowEngine?> workflowEngineProvider)
     {
@@ -40,10 +43,30 @@ public sealed class SchedulerService
 
     public TaskSchedulerEngine Engine => _engine;
 
+    public bool IsInitialized => _initialized;
+
+    /// <summary>Hosted lifecycle: initializes the database and the engine once.</summary>
+    public Task StartAsync(CancellationToken cancellationToken) => InitializeAsync(cancellationToken);
+
+    /// <summary>The window owns the timer; central stop only needs to wait for an in-flight pass.</summary>
+    public async Task StopAsync(CancellationToken cancellationToken)
+    {
+        try { await _engine.WhenIdleAsync().WaitAsync(cancellationToken).ConfigureAwait(false); }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>Initializes the database and requeues interrupted jobs once; repeated calls are no-ops.</summary>
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
-        await new DatabaseInitializer(_factory).InitializeAsync(cancellationToken).ConfigureAwait(false);
-        await _engine.InitializeAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+        await _initGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_initialized) return;
+            await new DatabaseInitializer(_factory).InitializeAsync(cancellationToken).ConfigureAwait(false);
+            await _engine.InitializeAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            _initialized = true;
+        }
+        finally { _initGate.Release(); }
     }
 
     public Task TickAsync(CancellationToken cancellationToken = default) => _engine.TickAsync(cancellationToken: cancellationToken);

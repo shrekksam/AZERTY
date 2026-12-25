@@ -5,7 +5,6 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using OkScript.App.Scheduling;
 using OkScript.Application.Scheduling;
-using OkScript.Application.Workflows;
 
 namespace OkScript.App.Views;
 
@@ -26,9 +25,9 @@ public partial class SchedulerWindow : Window
     private IReadOnlyList<ScheduledJob> _jobs = [];
     private string? _selectedScheduleId;
 
-    public SchedulerWindow(Func<WorkflowEngine?> workflowEngineProvider)
+    public SchedulerWindow(SchedulerService service)
     {
-        _service = new SchedulerService(workflowEngineProvider);
+        _service = service ?? throw new ArgumentNullException(nameof(service));
         InitializeComponent();
         _timer = new DispatcherTimer { Interval = TickInterval };
         _timer.Tick += async (_, _) => await TickSafeAsync();

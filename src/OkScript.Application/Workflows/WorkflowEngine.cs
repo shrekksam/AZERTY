@@ -2,10 +2,13 @@ using OkScript.Domain.Workflows;
 
 namespace OkScript.Application.Workflows;
 
-public sealed class WorkflowEngine(WorkerManager workers)
+public sealed class WorkflowEngine(WorkerManager workers) : IAsyncDisposable
 {
     private readonly WorkerManager _workers = workers ?? throw new ArgumentNullException(nameof(workers));
     private readonly WorkflowContextFactory _contexts = new();
+
+    /// <summary>Releases the workers owned by this engine once.</summary>
+    public ValueTask DisposeAsync() => _workers.DisposeAsync();
 
     public Task<WorkflowRunResult> ExecuteAsync(
         WorkflowDefinition definition,

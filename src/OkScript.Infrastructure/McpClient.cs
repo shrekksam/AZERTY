@@ -20,6 +20,7 @@ public sealed class McpClient : IAsyncDisposable
     private string? _sessionId;
     private string _protocolVersion = SupportedProtocolVersion;
     private bool _initialized;
+    private bool _disposed;
 
     public McpClient(McpConnectionInfo connection, HttpClient? httpClient = null)
     {
@@ -42,6 +43,7 @@ public sealed class McpClient : IAsyncDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            ObjectDisposedException.ThrowIf(_disposed, this);
             if (_initialized) return null;
             var result = await SendRequestAsync("initialize", new JsonObject
             {
@@ -158,11 +160,17 @@ public sealed class McpClient : IAsyncDisposable
 
     private void EnsureInitialized()
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
         if (!_initialized) throw new InvalidOperationException("Initialiser la session MCP avant d'appeler les outils.");
     }
 
+    /// <summary>Releases the session once; later calls are no-ops and later requests are refused.</summary>
     public ValueTask DisposeAsync()
     {
+        if (_disposed) return ValueTask.CompletedTask;
+        _disposed = true;
+        _initialized = false;
+        _sessionId = null;
         _gate.Dispose();
         if (_ownsHttp) _http.Dispose();
         return ValueTask.CompletedTask;

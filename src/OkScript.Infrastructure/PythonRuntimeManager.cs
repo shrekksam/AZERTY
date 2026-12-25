@@ -6,61 +6,86 @@ namespace OkScript.Infrastructure;
 public sealed class PythonRuntimeManager : IAsyncDisposable
 {
     private readonly McpConnectionInfoReader _connectionReader;
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private Process? _process;
+    private bool _disposed;
 
     public PythonRuntimeManager(McpConnectionInfoReader connectionReader)
         => _connectionReader = connectionReader;
 
     public event EventHandler<string>? OutputReceived;
     public Process? Process => _process;
+    public bool IsRunning => _process is { HasExited: false };
 
+    /// <summary>Starts the Python runtime once; a concurrent or repeated start is refused.</summary>
     public async Task StartAsync(RuntimeOptions options, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(options);
         options.Validate();
-
         if (!File.Exists(options.PythonExecutable))
             throw new FileNotFoundException("Python executable not found.", options.PythonExecutable);
         if (!Directory.Exists(options.ProjectDirectory))
             throw new DirectoryNotFoundException(options.ProjectDirectory);
-        if (_process is { HasExited: false })
-            throw new InvalidOperationException("The Python runtime is already running.");
 
-        var startInfo = new ProcessStartInfo
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        Process? process = null;
+        try
         {
-            FileName = options.PythonExecutable,
-            WorkingDirectory = Path.GetFullPath(options.ProjectDirectory),
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        };
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_process is { HasExited: false })
+                throw new InvalidOperationException("The Python runtime is already running.");
+            cancellationToken.ThrowIfCancellationRequested();
 
-        foreach (var argument in options.Arguments)
-            startInfo.ArgumentList.Add(argument);
+            // A previous process that exited on its own is released before the restart.
+            if (_process is not null)
+            {
+                _process.Dispose();
+                _process = null;
+            }
 
-        var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
-        process.OutputDataReceived += (_, e) =>
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = options.PythonExecutable,
+                WorkingDirectory = Path.GetFullPath(options.ProjectDirectory),
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            foreach (var argument in options.Arguments)
+                startInfo.ArgumentList.Add(argument);
+
+            process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (!string.IsNullOrEmpty(e.Data))
+                    OutputReceived?.Invoke(this, e.Data);
+            };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (!string.IsNullOrEmpty(e.Data))
+                    OutputReceived?.Invoke(this, "[stderr] " + e.Data);
+            };
+
+            if (!process.Start())
+                throw new InvalidOperationException("Failed to start Python runtime.");
+
+            _process = process;
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+
+            // The MCP server may take time to initialize. This method only starts the process;
+            // the orchestration layer polls the connection directory.
+            await Task.Yield();
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+        catch
         {
-            if (!string.IsNullOrEmpty(e.Data))
-                OutputReceived?.Invoke(this, e.Data);
-        };
-        process.ErrorDataReceived += (_, e) =>
-        {
-            if (!string.IsNullOrEmpty(e.Data))
-                OutputReceived?.Invoke(this, "[stderr] " + e.Data);
-        };
-
-        if (!process.Start())
-            throw new InvalidOperationException("Failed to start Python runtime.");
-
-        _process = process;
-        process.BeginOutputReadLine();
-        process.BeginErrorReadLine();
-
-        // The MCP server may take time to initialize. This method only starts the process;
-        // the orchestration layer will poll the connection directory in the next increment.
-        await Task.Yield();
-        cancellationToken.ThrowIfCancellationRequested();
+            if (!ReferenceEquals(_process, process) && process is not null) process.Dispose();
+            throw;
+        }
+        finally { _gate.Release(); }
     }
 
     public async Task<McpConnectionInfo?> FindConnectionAsync(
@@ -72,33 +97,47 @@ public sealed class PythonRuntimeManager : IAsyncDisposable
             cancellationToken);
     }
 
+    /// <summary>Stops the runtime within the grace period, then kills the process tree; state is always released.</summary>
     public async Task StopAsync(TimeSpan gracePeriod, CancellationToken cancellationToken = default)
     {
-        var process = _process;
-        if (process is null || process.HasExited)
-            return;
-
-        // Graceful MCP shutdown will be wired in the MCP client increment.
-        // Until then, this starter uses a bounded process-tree termination.
+        await _gate.WaitAsync(CancellationToken.None).ConfigureAwait(false);
         try
         {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(gracePeriod);
-            await process.WaitForExitAsync(timeout.Token);
+            var process = _process;
+            if (process is null) return;
+            try
+            {
+                if (!process.HasExited)
+                {
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    timeout.CancelAfter(gracePeriod);
+                    try
+                    {
+                        await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        if (!process.HasExited)
+                            process.Kill(entireProcessTree: true);
+                        await process.WaitForExitAsync(CancellationToken.None).ConfigureAwait(false);
+                    }
+                }
+            }
+            finally
+            {
+                process.Dispose();
+                _process = null;
+            }
         }
-        catch (OperationCanceledException)
-        {
-            if (!process.HasExited)
-                process.Kill(entireProcessTree: true);
-            await process.WaitForExitAsync(CancellationToken.None);
-        }
+        finally { _gate.Release(); }
     }
 
     public async ValueTask DisposeAsync()
     {
-        try { await StopAsync(TimeSpan.FromSeconds(3)); }
+        if (_disposed) return;
+        _disposed = true;
+        try { await StopAsync(TimeSpan.FromSeconds(3)).ConfigureAwait(false); }
         catch { /* disposal must not crash the WPF shutdown path */ }
-        _process?.Dispose();
-        _process = null;
+        _gate.Dispose();
     }
 }

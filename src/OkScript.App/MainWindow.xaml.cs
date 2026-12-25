@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using OkScript.App.Composition;
 using OkScript.Infrastructure.Diagnostics;
 using OkScript.Application.Diagnostics;
 using OkScript.Application.Workflows;
@@ -18,22 +19,32 @@ public partial class MainWindow : Window
     private OkScriptTaskService? _taskService;
     private OkScriptRunService? _runService;
     private McpDeviceService? _deviceService;
-    private readonly LdPlayerManager _ldPlayerManager = new();
-    private readonly AdbBinaryCaptureService _ldPlayerCapture = new();
+    private readonly LdPlayerManager _ldPlayerManager;
+    private readonly AdbBinaryCaptureService _ldPlayerCapture;
     private CancellationTokenSource? _monitorCancellation;
     private string? _activeRunId;
     private CancellationTokenSource? _workflowCancellation;
-    private WorkflowEngine? _workflowEngine;
     private readonly DiagnosticLogger _diagnostics;
-    private readonly RuntimeHealthMonitor _healthMonitor = new();
+    private readonly RuntimeHealthMonitor _healthMonitor;
     private RuntimeHealthSnapshot? _lastHealth;
     private readonly DispatcherTimer _healthTimer;
+
+    private static AppComposition Composition => App.ActiveComposition
+        ?? throw new InvalidOperationException("Composition applicative indisponible.");
+
+    private static WorkflowEngine? LiveEngine
+    {
+        get => Composition.WorkflowEngines.Current;
+        set => Composition.WorkflowEngines.Current = value;
+    }
 
     public MainWindow()
     {
         InitializeComponent();
-        var logDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OkScriptHybrid", "logs");
-        _diagnostics = new DiagnosticLogger(logDirectory);
+        _diagnostics = Composition.Diagnostics;
+        _ldPlayerManager = Composition.LdPlayer;
+        _ldPlayerCapture = Composition.LdPlayerCapture;
+        _healthMonitor = Composition.Health;
         _diagnostics.EntryWritten += (_, entry) => Dispatcher.BeginInvoke(new Action(() =>
         {
             if (IsLoaded) AppendOutput($"[{entry.Level}] {entry.Source}: {entry.Message}");
@@ -112,7 +123,7 @@ public partial class MainWindow : Window
                 workflowWorkers.Add(new VisionAnalysisWorkflowWorker(_visionService));
             }
             else _visionService = null;
-            _workflowEngine = new WorkflowEngine(new WorkerManager(workflowWorkers));
+            LiveEngine = new WorkflowEngine(new WorkerManager(workflowWorkers));
             var serverLabel = server?.Name is { Length: > 0 } serverName ? serverName : "serveur MCP";
             SetRuntimeStatus("Connecté", $"{serverLabel} · PID {info.ProcessId}\n{tools.Count} outils disponibles : {string.Join(", ", tools.Select(t => t.Name))}");
             _diagnostics.Write(DiagnosticLevel.Information, "mcp", $"Connexion MCP établie : {tools.Count} outils.", processId: info.ProcessId);
@@ -199,20 +210,20 @@ public partial class MainWindow : Window
 
     private void OpenScheduler_Click(object sender, RoutedEventArgs e)
     {
-        var scheduler = new OkScript.App.Views.SchedulerWindow(() => _workflowEngine) { Owner = this };
+        var scheduler = new OkScript.App.Views.SchedulerWindow(Composition.Scheduler) { Owner = this };
         scheduler.Show();
     }
 
     private async void RunWorkflow_Click(object sender, RoutedEventArgs e)
     {
-        var engine = _workflowEngine;
+        var engine = LiveEngine;
         var path = WorkflowPathTextBox.Text.Trim().Trim('"');
         if (engine is null) { AppendOutput("Connectez d'abord le runtime MCP."); return; }
         if (!Path.IsPathFullyQualified(path) || !File.Exists(path))
         { AppendOutput("Sélectionnez un fichier workflow JSON existant avec un chemin absolu."); return; }
         if (_workflowCancellation is not null) { AppendOutput("Un workflow est déjà actif."); return; }
 
-        _workflowCancellation = new CancellationTokenSource();
+        _workflowCancellation = CancellationTokenSource.CreateLinkedTokenSource(Composition.StoppingToken);
         RunWorkflowButton.IsEnabled = false;
         CancelWorkflowButton.IsEnabled = true;
         try
@@ -336,7 +347,7 @@ public partial class MainWindow : Window
         _workflowCancellation?.Cancel();
         _monitorCancellation?.Cancel();
         _monitorCancellation?.Dispose();
-        _monitorCancellation = new CancellationTokenSource();
+        _monitorCancellation = CancellationTokenSource.CreateLinkedTokenSource(Composition.StoppingToken);
         _ = MonitorRunAsync(runId, _monitorCancellation.Token);
     }
 
@@ -402,6 +413,12 @@ public partial class MainWindow : Window
         _monitorCancellation?.Dispose();
         if (_mcpClient is not null) await _mcpClient.DisposeAsync();
         _runtimeProcess?.Dispose();
+        if (App.ActiveComposition is { } composition && composition.WorkflowEngines.Current is { } engine)
+        {
+            composition.WorkflowEngines.Current = null;
+            try { await engine.DisposeAsync(); }
+            catch { /* central stop releases remaining services */ }
+        }
         base.OnClosed(e);
     }
 }

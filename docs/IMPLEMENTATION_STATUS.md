@@ -21,7 +21,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-19.3 | 1.9 | Migration 004 | done | Migration 004 (`Schedules`, `Jobs`, index unique sur `Name` sans casse, index statut et horaire) ; `ScheduleRepository` et `JobRepository` SQLite conformes aux contrats ; 8 tests de persistance, moteur verifie sur SQLite. |
 | LOT-19.4 | 1.9 | Concurrence et interface | done | Migrations serialisees (`BEGIN IMMEDIATE` + re-verification), 5 tests de concurrence SQLite/moteur ; `SchedulerWindow` WPF, `SchedulerService`, `WorkflowJobExecutor`, `LdPlayerDeviceInventory`, bouton Planificateur dans MainWindow ; interface verifiee a l'ecran le 2026-12-25 (en-tetes lisibles, formulaire complet, file de taches, pause/reprise, mode apercu). |
 | LOT-20.0 | 2.0 | Migration .NET 10 | done | Cibles `net10.0` / `net10.0-windows`, `LangVersion 14.0`, `Microsoft.Data.Sqlite` 10.0.16 epingle ; build Debug/Release 0 avertissement, 231 tests, publication win-x64 verifiee (l'executable publie demarre). |
-| LOT-20.1 | 2.0 | Composition applicative | pending | |
+| LOT-20.1 | 2.0 | Composition applicative | done | `Application/Composition` : `ApplicationServiceProvider` (singletons/transients, detection de cycle, liberation en ordre inverse), `IApplicationHost`/`ApplicationComposition` (demarrage unique idempotent, arret centralise, `StoppingToken`, etat `faulted`), `RecoveryService` heberge ; `AppComposition` racine WPF (provider, services heberges, `App.xaml.cs` demarre et arrete) ; `PythonRuntimeManager` (demarrage unique serialise), `McpClient` (liberation idempotente), `WorkerManager`/`WorkflowEngine` (`IAsyncDisposable`), `SchedulerService` (init unique, `IApplicationHostedService`), tokens lies a l'arret ; 17 tests. |
 | LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | pending | |
 | LOT-20.3 | 2.0 | Securite | pending | |
 | LOT-20.4 | 2.0 | Isolation multi-appareils | pending | |
@@ -59,6 +59,13 @@ Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurre
 - Mode apercu : case « Autoriser l'execution reelle » decochee par defaut, message d'apercu affiche, execution reelle non declenchee.
 - Corrige apres verification : en-tetes de grilles et cases a cocher illisibles (texte sombre sur fond sombre) ; zone « Workflow JSON » reduite a un carre a cote du bouton « … » ; bouton « Fermer » et panneau d'en-tete etires ; formulaire coupe obligeant a defiler pour enregistrer ; message de statut non mis a jour apres enregistrement/suppression ; colonnes trop etroites (nom et identifiant tronques), affichage du nom de fichier du workflow.
 - Base de test creee puis supprimee apres verification (aucune donnee utilisateur modifiee).
+
+## Validation executee (LOT-20.1)
+
+- Build Debug/Release : 0 avertissement, 0 erreur. Tests .NET : 248/248 (17 nouveaux tests de composition).
+- Verifie : singleton/transient, instance enregistree, doublon refuse, dependance circulaire, liberation en ordre inverse de creation une seule fois, refus apres liberation ; demarrage idempotent (services heberges demarres une fois), arret en ordre inverse puis libération du provider, arret idempotent, redemarrage refuse, `StoppingToken` annule et transmis aux services, annulation appelante pendant le demarrage -> `faulted`, echec de demarrage -> services deja demarres arretes ; `RecoveryService` scanne une seule fois et n'initialise pas en cas d'annulation ; `McpClient` libere deux fois refuse les appels suivants ; `WorkflowEngine` libere ses workers.
+- `App.xaml.cs` : demarrage de `AppComposition` puis ouverture de `MainWindow` (plus de `StartupUri`), arret centralise dans `OnExit`.
+- Executable Debug lance : processus actif, base `okscript.db` creee par les services heberges ; verification a l'ecran de la fenetre non refaite en 20.1 (voir 20.2).
 
 ## Validation executee (LOT-20.0)
 
