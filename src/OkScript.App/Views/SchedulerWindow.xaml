@@ -1,0 +1,164 @@
+<Window x:Class="OkScript.App.Views.SchedulerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Planificateur de tâches" Height="860" Width="1280" MinHeight="700" MinWidth="1040"
+        WindowStartupLocation="CenterOwner" Background="#101923" Foreground="#E8EEF7">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="1.4*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="PLANIFICATEUR" FontSize="12" Foreground="#8FA4BF" FontWeight="SemiBold"/>
+                <TextBlock Text="Horaires, file de tâches et dépendances" FontSize="21" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                <TextBlock x:Name="SchedulerStateText" Text="Initialisation…" Foreground="#A9B8CB" Margin="0,5,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox x:Name="AllowRealExecutionCheck" Content="Autoriser l'exécution réelle" VerticalAlignment="Center" Margin="0,0,10,0" Checked="AllowRealExecution_Changed" Unchecked="AllowRealExecution_Changed"/>
+                <Button x:Name="PauseResumeButton" Content="Pause" Padding="12,7" Margin="2" Click="PauseResume_Click"/>
+                <Button x:Name="TickNowButton" Content="Exécuter une passe" Padding="12,7" Margin="2" Click="TickNow_Click"/>
+                <Button x:Name="RefreshButton" Content="Actualiser" Padding="12,7" Margin="2" Click="Refresh_Click"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <Border Background="#172334" CornerRadius="8" Padding="12" Margin="0,0,10,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="HORAIRES" Foreground="#8FA4BF" FontSize="11" FontWeight="SemiBold"/>
+                    <DataGrid Grid.Row="1" x:Name="SchedulesGrid" Margin="0,8,0,8" AutoGenerateColumns="False" IsReadOnly="True"
+                              CanUserAddRows="False" SelectionMode="Single" SelectionUnit="FullRow"
+                              SelectionChanged="SchedulesGrid_SelectionChanged" Background="#101923" Foreground="#E8EEF7"
+                              RowBackground="#172334" AlternatingRowBackground="#1D2B3E" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Déclencheur" Binding="{Binding Trigger}" Width="140"/>
+                            <DataGridTextColumn Header="Priorité" Binding="{Binding Priority}" Width="70"/>
+                            <DataGridTextColumn Header="Actif" Binding="{Binding Enabled}" Width="50"/>
+                            <DataGridTextColumn Header="Prochaine" Binding="{Binding NextRun}" Width="135"/>
+                            <DataGridTextColumn Header="Dernier statut" Binding="{Binding LastStatus}" Width="95"/>
+                            <DataGridTextColumn Header="Workflow" Binding="{Binding Workflow}" Width="170"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="2">
+                        <Button x:Name="NewScheduleButton" Content="Nouveau" Padding="12,7" Margin="2" Click="NewSchedule_Click"/>
+                        <Button x:Name="DeleteScheduleButton" Content="Supprimer" Padding="12,7" Margin="2" Click="DeleteSchedule_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="#172334" CornerRadius="8" Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="HORAIRE" Foreground="#8FA4BF" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                        <TextBlock Text="Identifiant" Foreground="#A9B8CB"/>
+                        <TextBox x:Name="ScheduleIdText" Padding="7" Margin="0,4,0,8"/>
+                        <TextBlock Text="Nom" Foreground="#A9B8CB"/>
+                        <TextBox x:Name="NameText" Padding="7" Margin="0,4,0,8"/>
+                        <TextBlock Text="Workflow JSON (chemin absolu)" Foreground="#A9B8CB"/>
+                        <DockPanel Margin="0,4,0,8">
+                            <TextBox x:Name="WorkflowPathText" Padding="7"/>
+                            <Button Content="…" Padding="10,5" Margin="5,0,0,0" Click="BrowseWorkflow_Click"/>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="Déclencheur" Foreground="#A9B8CB"/>
+                                <ComboBox x:Name="TriggerTypeCombo" Padding="5" Margin="0,4,0,8" SelectedIndex="1" SelectionChanged="TriggerTypeCombo_SelectionChanged">
+                                    <ComboBoxItem Content="once"/>
+                                    <ComboBoxItem Content="interval"/>
+                                    <ComboBoxItem Content="daily"/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="Priorité" Foreground="#A9B8CB"/>
+                                <ComboBox x:Name="PriorityCombo" Padding="5" Margin="0,4,0,8" SelectedIndex="1">
+                                    <ComboBoxItem Content="Basse"/>
+                                    <ComboBoxItem Content="Normale"/>
+                                    <ComboBoxItem Content="Haute"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Configuration JSON du déclencheur" Foreground="#A9B8CB"/>
+                        <TextBox x:Name="TriggerConfigText" Padding="7" Margin="0,4,0,8" Text="{}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="Appareil (vide = automatique)" Foreground="#A9B8CB"/>
+                                <TextBox x:Name="DeviceText" Padding="7" Margin="0,4,0,8"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="Dépend de (ids séparés par des virgules)" Foreground="#A9B8CB"/>
+                                <TextBox x:Name="DependsOnText" Padding="7" Margin="0,4,0,8"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="EnabledCheck" Content="Horaire actif" IsChecked="True" Margin="0,2,0,10"/>
+                        <Button x:Name="SaveScheduleButton" Content="Enregistrer l'horaire" Padding="12,9" Click="SaveSchedule_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="#172334" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,8">
+                    <TextBlock Text="FILE DE TÂCHES" Foreground="#8FA4BF" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="CancelJobButton" Content="Annuler la sélection" Padding="12,6" Margin="2" Click="CancelJob_Click"/>
+                        <Button x:Name="RunNowButton" Content="Exécuter maintenant" Padding="12,6" Margin="2" Click="RunNow_Click"/>
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid Grid.Row="1" x:Name="JobsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                          SelectionMode="Single" SelectionUnit="FullRow" Background="#101923" Foreground="#E8EEF7"
+                          RowBackground="#172334" AlternatingRowBackground="#1D2B3E" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="80"/>
+                        <DataGridTextColumn Header="Workflow" Binding="{Binding Workflow}" Width="170"/>
+                        <DataGridTextColumn Header="Horaire" Binding="{Binding ScheduleId}" Width="100"/>
+                        <DataGridTextColumn Header="Appareil" Binding="{Binding Device}" Width="100"/>
+                        <DataGridTextColumn Header="Priorité" Binding="{Binding Priority}" Width="70"/>
+                        <DataGridTextColumn Header="Prévu" Binding="{Binding ScheduledFor}" Width="135"/>
+                        <DataGridTextColumn Header="Début" Binding="{Binding Started}" Width="75"/>
+                        <DataGridTextColumn Header="Fin" Binding="{Binding Finished}" Width="75"/>
+                        <DataGridTextColumn Header="Exécution" Binding="{Binding ExecutionId}" Width="110"/>
+                        <DataGridTextColumn Header="Erreur" Binding="{Binding Error}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3" Background="#172334" CornerRadius="8" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="90"/>
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock x:Name="StatusText" Text="Mode aperçu par défaut : aucune exécution réelle sans autorisation." Foreground="#A9B8CB" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    <Button DockPanel.Dock="Right" Content="Fermer" Padding="14,7" Margin="8,0,0,0" Click="Close_Click"/>
+                </DockPanel>
+                <TextBox Grid.Row="1" x:Name="OutputTextBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="8"
+                         FontFamily="Consolas" FontSize="12" Background="#101923" Foreground="#E8EEF7"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

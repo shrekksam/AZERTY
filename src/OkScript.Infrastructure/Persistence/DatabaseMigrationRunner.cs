@@ -79,9 +79,17 @@ public sealed class DatabaseMigrationRunner
             cancellationToken.ThrowIfCancellationRequested();
             if (applied.Contains(migration.Version)) continue;
 
-            using var transaction = connection.BeginTransaction();
+            // BEGIN IMMEDIATE serializes concurrent migrators (for example two application instances
+            // opening the same database). The version is re-checked inside the write transaction.
+            using var transaction = connection.BeginTransaction(deferred: false);
             try
             {
+                if (await IsAppliedAsync(connection, transaction, migration.Version, cancellationToken).ConfigureAwait(false))
+                {
+                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    applied.Add(migration.Version);
+                    continue;
+                }
                 await using (var command = connection.CreateCommand())
                 {
                     command.Transaction = transaction;
@@ -108,6 +116,15 @@ public sealed class DatabaseMigrationRunner
         }
 
         return newlyApplied;
+    }
+
+    private static async Task<bool> IsAppliedAsync(SqliteConnection connection, SqliteTransaction transaction, int version, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = $"SELECT COUNT(*) FROM {SchemaMigrationsTable} WHERE Version = $version;";
+        command.Parameters.AddWithValue("$version", version);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false), CultureInfo.InvariantCulture) > 0;
     }
 
     private static async Task<HashSet<int>> GetAppliedVersionsAsync(SqliteConnection connection, CancellationToken cancellationToken)

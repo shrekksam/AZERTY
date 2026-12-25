@@ -154,6 +154,10 @@ Le moteur commun compile des graphes de workflow (`WorkflowGraph`, schema 2) et 
 
 L'éditeur graphique s'ouvre depuis « Éditeur graphique » dans la fenêtre principale, le tableau de bord LDPlayer ou l'éditeur v1.6. Il propose palette de blocs, déplacement, ports/connexions, propriétés JSON, zoom, validation, enregistrement JSON et coloration d'état d'exécution. Le mode aperçu reste par défaut : l'éditeur n'appelle jamais ADB ni Python. Voir `docs/GATE-v1.7.md` pour l'état de la porte de version.
 
+## Planificateur (v1.9)
+
+La fenêtre « Planificateur » (menu de la fenêtre principale) gère des horaires (`once`, `interval`, `daily`), leurs dépendances et une file de tâches stockée en SQLite (migration 004 : `Schedules`, `Jobs`). Le moteur sérialise les passes, limite la concurrence globale (2) et par appareil (1), attribue les appareils automatiquement, gère pause/reprise, annulation et exécution immédiate, et remet en attente les tâches interrompues par un arrêt brutal. Par défaut, les tâches restent en attente : l'exécution réelle exige la case « Autoriser l'exécution réelle » et un runtime MCP connecté. Voir `docs/GATE-v1.9.md`.
+
 ## Base locale (v1.8)
 
 La persistance locale utilise SQLite via `Microsoft.Data.Sqlite` 8.0.11 (version épinglée). Par défaut, la base est `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, jamais dans le dossier d'installation. Les migrations 001 à 004 créent `Executions`, `ExecutionEvents`, `ActionJournal`, `Checkpoints`, `Schedules` et `Jobs` ; chaque migration s'applique dans sa propre transaction, la réapplication est sans effet et une base plus récente que l'application est refusée sans modification. `RecoveryEngine` analyse les exécutions interrompues, propose une reprise au dernier checkpoint ou un redémarrage, et bloque toute reprise tant qu'une action a un résultat non confirmé (vérification explicite obligatoire, aucune action rejouée). Voir `docs/GATE-v1.8.md`.

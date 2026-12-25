@@ -197,6 +197,12 @@ public partial class MainWindow : Window
         editor.Show();
     }
 
+    private void OpenScheduler_Click(object sender, RoutedEventArgs e)
+    {
+        var scheduler = new OkScript.App.Views.SchedulerWindow(() => _workflowEngine) { Owner = this };
+        scheduler.Show();
+    }
+
     private async void RunWorkflow_Click(object sender, RoutedEventArgs e)
     {
         var engine = _workflowEngine;

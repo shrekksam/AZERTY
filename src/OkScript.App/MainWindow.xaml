@@ -38,6 +38,7 @@
                     <Button Content="Tâches" Margin="0,2" Padding="12"/>
                     <Button Content="Workflows" Margin="0,2" Padding="12" Click="SelectWorkflow_Click"/>
                     <Button Content="Éditeur graphique" Margin="0,2" Padding="12" Click="OpenGraphEditor_Click"/>
+                    <Button Content="Planificateur" Margin="0,2" Padding="12" Click="OpenScheduler_Click"/>
                     <Button Content="Capture &amp; Vision" Margin="0,2" Padding="12" IsEnabled="False"/>
                     <Button Content="Diagnostics / Export" Margin="0,2" Padding="12" Click="ShowDiagnostics_Click"/>
                     <Button Content="Paramètres" Margin="0,2" Padding="12" IsEnabled="False"/>

@@ -19,7 +19,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-19.1 | 1.9 | Modeles | done | `Application/Scheduling` : horaires (once/interval/daily, DST), statuts de taches, priorites, limites de ressources, graphe de dependances, validation ; 18 tests. |
 | LOT-19.2 | 1.9 | Moteur | done | `Application/Scheduling` : contrats (`IScheduleRepository`, `IJobRepository`, `ISchedulerDeviceInventory`, `IJobExecutor`) et `TaskSchedulerEngine` (tick serialise, priorites, limites globales/par appareil, affectation auto, dependances, pause, annulation, reprise au demarrage) ; 23 tests avec depots en memoire. |
 | LOT-19.3 | 1.9 | Migration 004 | done | Migration 004 (`Schedules`, `Jobs`, index unique sur `Name` sans casse, index statut et horaire) ; `ScheduleRepository` et `JobRepository` SQLite conformes aux contrats ; 8 tests de persistance, moteur verifie sur SQLite. |
-| LOT-19.4 | 1.9 | Concurrence et interface | pending | |
+| LOT-19.4 | 1.9 | Concurrence et interface | done | Migrations serialisees (`BEGIN IMMEDIATE` + re-verification), 5 tests de concurrence SQLite/moteur ; `SchedulerWindow` WPF, `SchedulerService`, `WorkflowJobExecutor`, `LdPlayerDeviceInventory`, bouton Planificateur dans MainWindow ; interface non vue visuellement. |
 | LOT-20.0 | 2.0 | Migration .NET 10 | pending | |
 | LOT-20.1 | 2.0 | Composition applicative | pending | |
 | LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | pending | |
@@ -45,6 +45,17 @@ Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 
 ## Porte v1.7 -> v1.8
 
 Verifiee le 2026-12-25 : base SQLite versionnee, migrations 001-003, contrats et depots, `RecoveryEngine`, build 0 avertissement, 172 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-19.1 demarre. Voir `docs/GATE-v1.8.md`.
+
+## Porte v1.8 -> v1.9
+
+Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurrence et interface WPF du planificateur, build 0 avertissement, 231 tests .NET, 13 tests Python. **En attente de validation humaine** avant LOT-20.0. Voir `docs/GATE-v1.9.md`.
+
+## Validation executee (LOT-19.4)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 231/231 (5 nouveaux tests de concurrence). Tests Python : 13/13.
+- XML/XAML 15/15, JSON 7/7. Interface WPF non ouverte a l'ecran.
+- Verifie : 4 initialiseurs concurrents appliquent chaque migration une seule fois ; ecritures/lectures concurrentes des depots (80 jobs, aucune perte) ; annulations concurrentes d'un job (une seule acceptee) ; ticks concurrents sur SQLite (un seul job cree) ; lectures pendant tick et fin de job sans blocage.
 
 ## Validation executee (LOT-19.3)
 
