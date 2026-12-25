@@ -105,8 +105,8 @@ public sealed class PersistenceExtendedTests : IDisposable
         var runner = new DatabaseMigrationRunner(factory);
         var applied = await runner.ApplyPendingAsync();
 
-        Assert.Equal([2, 3], applied);
-        Assert.Equal(3, await runner.GetCurrentVersionAsync());
+        Assert.Equal([2, 3, 4], applied);
+        Assert.Equal(4, await runner.GetCurrentVersionAsync());
         var stored = await new ExecutionRepository(factory).GetAsync("exec-v1");
         Assert.NotNull(stored);
         Assert.Equal("running", stored!.State);
@@ -137,8 +137,8 @@ public sealed class PersistenceExtendedTests : IDisposable
         var secondFactory = new SqliteConnectionFactory(path);
         var secondInitializer = new DatabaseInitializer(secondFactory);
         var initialization = await secondInitializer.InitializeAsync();
-        Assert.Equal(3, initialization.PreviousVersion);
-        Assert.Equal(3, initialization.CurrentVersion);
+        Assert.Equal(4, initialization.PreviousVersion);
+        Assert.Equal(4, initialization.CurrentVersion);
         Assert.Empty(initialization.AppliedVersions);
 
         var engine = new RecoveryEngine(

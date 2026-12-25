@@ -36,7 +36,8 @@ public sealed class DatabaseMigrationRunner
     [
         new Migration_001_InitialSchema(),
         new Migration_002_ActionJournal(),
-        new Migration_003_Checkpoints()
+        new Migration_003_Checkpoints(),
+        new Migration_004_Scheduling()
     ];
 
     public int LatestVersion => _migrations.Max(m => m.Version);

@@ -47,10 +47,10 @@ public sealed class PersistenceContractTests : IDisposable
         var first = await _initializer.InitializeAsync();
         var second = await _initializer.InitializeAsync();
 
-        Assert.Equal(3, first.CurrentVersion);
-        Assert.Equal([1, 2, 3], first.AppliedVersions);
-        Assert.Equal(3, second.PreviousVersion);
-        Assert.Equal(3, second.CurrentVersion);
+        Assert.Equal(4, first.CurrentVersion);
+        Assert.Equal([1, 2, 3, 4], first.AppliedVersions);
+        Assert.Equal(4, second.PreviousVersion);
+        Assert.Equal(4, second.CurrentVersion);
         Assert.Empty(second.AppliedVersions);
         Assert.Equal(_factory.DatabasePath, first.DatabasePath);
     }

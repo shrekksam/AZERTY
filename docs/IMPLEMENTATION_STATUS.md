@@ -18,7 +18,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-18.5 | 1.8 | Tests | done | `PersistenceExtendedTests` : base corrompue, migration v1 -> v3, reprise apres reouverture, coherence checkpoints/journal, cles etrangeres ; 10 tests ; `ConfirmedAt` nettoye hors etat Confirmed. |
 | LOT-19.1 | 1.9 | Modeles | done | `Application/Scheduling` : horaires (once/interval/daily, DST), statuts de taches, priorites, limites de ressources, graphe de dependances, validation ; 18 tests. |
 | LOT-19.2 | 1.9 | Moteur | done | `Application/Scheduling` : contrats (`IScheduleRepository`, `IJobRepository`, `ISchedulerDeviceInventory`, `IJobExecutor`) et `TaskSchedulerEngine` (tick serialise, priorites, limites globales/par appareil, affectation auto, dependances, pause, annulation, reprise au demarrage) ; 23 tests avec depots en memoire. |
-| LOT-19.3 | 1.9 | Migration 004 | pending | |
+| LOT-19.3 | 1.9 | Migration 004 | done | Migration 004 (`Schedules`, `Jobs`, index unique sur `Name` sans casse, index statut et horaire) ; `ScheduleRepository` et `JobRepository` SQLite conformes aux contrats ; 8 tests de persistance, moteur verifie sur SQLite. |
 | LOT-19.4 | 1.9 | Concurrence et interface | pending | |
 | LOT-20.0 | 2.0 | Migration .NET 10 | pending | |
 | LOT-20.1 | 2.0 | Composition applicative | pending | |
@@ -45,6 +45,12 @@ Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 
 ## Porte v1.7 -> v1.8
 
 Verifiee le 2026-12-25 : base SQLite versionnee, migrations 001-003, contrats et depots, `RecoveryEngine`, build 0 avertissement, 172 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-19.1 demarre. Voir `docs/GATE-v1.8.md`.
+
+## Validation executee (LOT-19.3)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 226/226 (8 nouveaux tests de persistance de planification). Tests Python : 13/13.
+- Verifie : migration 004 sur base neuve et mise a niveau v3 -> v4 avec donnees conservees ; aller-retour complet des horaires et des jobs ; unicite de l'identifiant et du nom (sans casse) ; mise a jour d'un element absent -> `KeyNotFoundException` ; tri par priorite puis date ; jobs actifs par horaire (pending/blocked/running seulement) ; validation des entrees ; moteur sur depots SQLite avec etat persiste apres reouverture.
 
 ## Validation executee (LOT-19.2)
 

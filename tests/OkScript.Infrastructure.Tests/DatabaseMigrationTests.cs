@@ -48,16 +48,18 @@ public sealed class DatabaseMigrationTests : IDisposable
         var result = await initializer.InitializeAsync();
 
         Assert.Equal(0, result.PreviousVersion);
-        Assert.Equal(3, result.CurrentVersion);
-        Assert.Equal([1, 2, 3], result.AppliedVersions);
-        Assert.Equal(3, result.LatestSupportedVersion);
+        Assert.Equal(4, result.CurrentVersion);
+        Assert.Equal([1, 2, 3, 4], result.AppliedVersions);
+        Assert.Equal(4, result.LatestSupportedVersion);
         Assert.True(File.Exists(factory.DatabasePath));
         Assert.True(await TableExistsAsync(factory, "SchemaMigrations"));
         Assert.True(await TableExistsAsync(factory, "Executions"));
         Assert.True(await TableExistsAsync(factory, "ActionJournal"));
         Assert.True(await TableExistsAsync(factory, "Checkpoints"));
         Assert.True(await TableExistsAsync(factory, "ExecutionEvents"));
-        Assert.Equal(3, await CountAsync(factory, "SchemaMigrations"));
+        Assert.True(await TableExistsAsync(factory, "Schedules"));
+        Assert.True(await TableExistsAsync(factory, "Jobs"));
+        Assert.Equal(4, await CountAsync(factory, "SchemaMigrations"));
     }
 
     [Fact]
@@ -74,11 +76,11 @@ public sealed class DatabaseMigrationTests : IDisposable
 
         var second = await initializer.InitializeAsync();
 
-        Assert.Equal(3, second.PreviousVersion);
-        Assert.Equal(3, second.CurrentVersion);
+        Assert.Equal(4, second.PreviousVersion);
+        Assert.Equal(4, second.CurrentVersion);
         Assert.Empty(second.AppliedVersions);
         Assert.NotNull(await repository.GetAsync("exec-1"));
-        Assert.Equal(3, await CountAsync(factory, "SchemaMigrations"));
+        Assert.Equal(4, await CountAsync(factory, "SchemaMigrations"));
     }
 
     [Fact]
