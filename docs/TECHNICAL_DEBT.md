@@ -15,7 +15,7 @@
 | TD-04 | Workflows | Modele de graphe et variables isolees livres (17.1) ; conditions, boucles et editeur graphique encore absents. | 17.2 - 17.6 |
 | TD-05 | Vision | [x] 17.4 : service vision/OCR avec serial, seuil, timeout, annulation et handler Python ; capture reelle LDPlayer non testee. | 17.4 |
 | TD-06 | Persistance | [x] 18.1-18.5 : base SQLite, migrations 001-003, contrats, depots, `RecoveryEngine` et tests etendus livres. Integration DI/UI hors perimetre (voir TD-01, TD-10). | 18.1 - 18.5 |
-| TD-07 | Planification | Aucun scheduler ni dependances de taches. | 19.1 - 19.4 |
+| TD-07 | Planification | Partiel (19.1) : modeles, declencheurs, priorites, limites et graphe de dependances livres avec tests. Restent moteur (19.2), migration 004 (19.3) et concurrence/interface (19.4). | 19.1 - 19.4 |
 | TD-08 | MCP | `McpClient` utilise un timeout HTTP fixe de 30 s ; pas de decouverte dynamique multiprocessus, ni moniteur de sante. | 20.5 |
 | TD-09 | Securite | Masquage limite a deux regex dans `DiagnosticLogger` ; pas de DPAPI, ni validation de chemins/commandes centralisee. | 20.3 |
 | TD-10 | App WPF | `MainWindow.xaml.cs` concentre initialisation, MCP, planification, diagnostic et navigation. | 20.2 |

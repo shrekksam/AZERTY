@@ -1,6 +1,6 @@
 # Porte de version v1.7 -> v1.8
 
-Date de verification : 2026-12-25. Statut : **en attente de validation humaine** avant passage a v1.9.
+Date de verification : 2026-12-25. Statut : **validee par l'utilisateur** ; passage a v1.9 (LOT-19.1) autorise.
 
 ## Conditions de passage
 
