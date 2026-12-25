@@ -19,7 +19,7 @@
 | TD-08 | MCP | `McpClient` utilise un timeout HTTP fixe de 30 s ; pas de decouverte dynamique multiprocessus, ni moniteur de sante. | 20.5 |
 | TD-09 | Securite | Masquage limite a deux regex dans `DiagnosticLogger` ; pas de DPAPI, ni validation de chemins/commandes centralisee. | 20.3 |
 | TD-10 | App WPF | `MainWindow.xaml.cs` concentre initialisation, MCP, planification, diagnostic et navigation. | 20.2 |
-| TD-11 | App WPF | `WorkflowEditorWindow` limite aux listes d'etapes ; pas d'editeur graphique. | 17.6 |
+| TD-11 | App WPF | [x] 17.6 : editeur graphique livre ; `WorkflowEditorWindow` v1.6 conserve. | 17.6 |
 | TD-12 | LDPlayer | Chemin `C:\LDPlayer\LDPlayer9` code en dur comme valeur par defaut ; association index/serial a valider sur machine reelle. | 20.6 |
 | TD-13 | Build | Machine sans SDK .NET 8 : compilation `net8.0` via SDK 10 et packs de reference restaures. | 20.0 |
 | TD-14 | Tests | Couverture limitee a Infrastructure.Tests ; pas de projet de tests Application/Domain. | 17.x |
