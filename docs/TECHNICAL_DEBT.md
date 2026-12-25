@@ -21,6 +21,6 @@
 | TD-10 | App WPF | `MainWindow.xaml.cs` concentre initialisation, MCP, planification, diagnostic et navigation. | 20.2 |
 | TD-11 | App WPF | [x] 17.6 : editeur graphique livre ; `WorkflowEditorWindow` v1.6 conserve. | 17.6 |
 | TD-12 | LDPlayer | Chemin `C:\LDPlayer\LDPlayer9` code en dur comme valeur par defaut ; association index/serial a valider sur machine reelle. | 20.6 |
-| TD-13 | Build | Machine sans SDK .NET 8 : compilation `net8.0` via SDK 10 et packs de reference restaures. | 20.0 |
+| TD-13 | Build | [x] 20.0 : cibles `net10.0` / `net10.0-windows`, `LangVersion 14.0`, SDK 10.0.405 suffit ; plus de packs `net8.0`. | 20.0 |
 | TD-14 | Tests | Tests ajoutes dans Infrastructure.Tests ; pas de projet de tests Application/Domain separe. | 20.0 |
 | TD-15 | CI/Qualification | Pas de scripts de qualification Windows/ADB/LDPlayer/MCP. | 20.6 |

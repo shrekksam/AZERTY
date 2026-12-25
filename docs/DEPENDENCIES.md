@@ -1,4 +1,4 @@
-# Dependances (v1.8)
+# Dependances (v2.0)
 
 ## References entre projets
 
@@ -16,18 +16,18 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 
 | Projet | Package | Version |
 | --- | --- | --- |
-| Infrastructure | `Microsoft.Data.Sqlite` | 8.0.11 (epingle) |
+| Infrastructure | `Microsoft.Data.Sqlite` | 10.0.16 (epingle) |
 | Tests | `Microsoft.NET.Test.Sdk` | 17.12.0 |
 | Tests | `xunit` | 2.9.3 |
 | Tests | `xunit.runner.visualstudio` | 3.0.1 |
 
-`Microsoft.Data.Sqlite` 8.0.11 est epingle dans `OkScript.Infrastructure.csproj` ; il apporte SQLite natif (SQLitePCLRaw.bundle_e_sqlite3) sans telechargement manuel. Les futures dependances (DI, logging) doivent aussi etre epinglees. Base par defaut : `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db` (jamais le dossier d'installation).
+`Microsoft.Data.Sqlite` 10.0.16 est epingle dans `OkScript.Infrastructure.csproj` ; il apporte SQLite natif (SQLitePCLRaw 2.1.14, `e_sqlite3.dll`) sans telechargement manuel. Les futures dependances (DI, logging) doivent aussi etre epinglees. Base par defaut : `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db` (jamais le dossier d'installation).
 
 ## SDK et frameworks
 
-- Cible : `net8.0` et `net8.0-windows` (WPF), `LangVersion 12.0`.
-- SDK installe sur la machine de qualification : `.NET 10.0.405` (pas de SDK .NET 8). Le SDK 10 compile `net8.0` apres restauration des packs de reference.
-- Machine de qualification reelle : Windows 10/11 x64.
+- Cible : `net10.0` et `net10.0-windows` (WPF), `LangVersion 14.0` (migration LOT-20.0).
+- SDK installe sur la machine de qualification : `.NET 10.0.405` ; runtimes `.NET 10.0.16` (Microsoft.NETCore.App et Microsoft.WindowsDesktop.App).
+- Publication : `dotnet publish src/OkScript.App/OkScript.App.csproj -c Release -r win-x64 --self-contained false -o publish/win-x64` (dossier `publish/` ignore par Git).
 
 ## Dependances runtime externes
 

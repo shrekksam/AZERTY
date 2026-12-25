@@ -1,12 +1,12 @@
 # ok-script — socle hybride WPF / Python
 
-Ce dépôt est le **premier livrable de démarrage** pour une application Windows WPF (.NET 8)
+Ce dépôt est le **premier livrable de démarrage** pour une application Windows WPF (.NET 10)
 qui supervise un runtime Python basé sur `ok-script` 3.0.28.
 
 ## État du livrable
 
 - Architecture et plan de migration documentés.
-- Projet WPF .NET 8 initialisé.
+- Projet WPF .NET 10 initialisé.
 - Gestionnaire de processus Python isolé.
 - Lecteur des fichiers de connexion MCP.
 - Tests xUnit de base.
@@ -19,14 +19,14 @@ qui supervise un runtime Python basé sur `ok-script` 3.0.28.
 ## Prérequis cible
 
 - Windows 10/11 x64
-- .NET 8 SDK
+- .NET 10 SDK
 - Python 3.11 ou supérieur
 - Dépendances ok-script installées dans un environnement virtuel dédié
 - Runtime Python configuré avec MCP activé explicitement
 
 ## Démarrage du projet WPF
 
-Depuis Windows, avec le SDK .NET 8 :
+Depuis Windows, avec le SDK .NET 10 :
 
 ```powershell
 dotnet restore .\OkScript.sln
@@ -75,7 +75,7 @@ L'interface lit le fichier de connexion créé par ok-script, initialise une ses
 
 Les tâches Python exécutent du code local de confiance. Vérifiez le fichier avant de le lancer. Le serveur MCP doit déjà être actif ; son démarrage depuis WPF et la configuration Python restent à intégrer.
 
-Pour lancer les tests sur Windows avec le SDK .NET 8 :
+Pour lancer les tests sur Windows avec le SDK .NET 10 :
 
 ```powershell
 dotnet restore .\OkScript.sln
@@ -160,4 +160,4 @@ La fenêtre « Planificateur » (menu de la fenêtre principale) gère des horai
 
 ## Base locale (v1.8)
 
-La persistance locale utilise SQLite via `Microsoft.Data.Sqlite` 8.0.11 (version épinglée). Par défaut, la base est `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, jamais dans le dossier d'installation. Les migrations 001 à 004 créent `Executions`, `ExecutionEvents`, `ActionJournal`, `Checkpoints`, `Schedules` et `Jobs` ; chaque migration s'applique dans sa propre transaction, la réapplication est sans effet et une base plus récente que l'application est refusée sans modification. `RecoveryEngine` analyse les exécutions interrompues, propose une reprise au dernier checkpoint ou un redémarrage, et bloque toute reprise tant qu'une action a un résultat non confirmé (vérification explicite obligatoire, aucune action rejouée). Voir `docs/GATE-v1.8.md`.
+La persistance locale utilise SQLite via `Microsoft.Data.Sqlite` 10.0.16 (version épinglée). Par défaut, la base est `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, jamais dans le dossier d'installation. Les migrations 001 à 004 créent `Executions`, `ExecutionEvents`, `ActionJournal`, `Checkpoints`, `Schedules` et `Jobs` ; chaque migration s'applique dans sa propre transaction, la réapplication est sans effet et une base plus récente que l'application est refusée sans modification. `RecoveryEngine` analyse les exécutions interrompues, propose une reprise au dernier checkpoint ou un redémarrage, et bloque toute reprise tant qu'une action a un résultat non confirmé (vérification explicite obligatoire, aucune action rejouée). Voir `docs/GATE-v1.8.md`.

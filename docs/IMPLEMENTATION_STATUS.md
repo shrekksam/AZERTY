@@ -20,7 +20,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-19.2 | 1.9 | Moteur | done | `Application/Scheduling` : contrats (`IScheduleRepository`, `IJobRepository`, `ISchedulerDeviceInventory`, `IJobExecutor`) et `TaskSchedulerEngine` (tick serialise, priorites, limites globales/par appareil, affectation auto, dependances, pause, annulation, reprise au demarrage) ; 23 tests avec depots en memoire. |
 | LOT-19.3 | 1.9 | Migration 004 | done | Migration 004 (`Schedules`, `Jobs`, index unique sur `Name` sans casse, index statut et horaire) ; `ScheduleRepository` et `JobRepository` SQLite conformes aux contrats ; 8 tests de persistance, moteur verifie sur SQLite. |
 | LOT-19.4 | 1.9 | Concurrence et interface | done | Migrations serialisees (`BEGIN IMMEDIATE` + re-verification), 5 tests de concurrence SQLite/moteur ; `SchedulerWindow` WPF, `SchedulerService`, `WorkflowJobExecutor`, `LdPlayerDeviceInventory`, bouton Planificateur dans MainWindow ; interface verifiee a l'ecran le 2026-12-25 (en-tetes lisibles, formulaire complet, file de taches, pause/reprise, mode apercu). |
-| LOT-20.0 | 2.0 | Migration .NET 10 | pending | |
+| LOT-20.0 | 2.0 | Migration .NET 10 | done | Cibles `net10.0` / `net10.0-windows`, `LangVersion 14.0`, `Microsoft.Data.Sqlite` 10.0.16 epingle ; build Debug/Release 0 avertissement, 231 tests, publication win-x64 verifiee (l'executable publie demarre). |
 | LOT-20.1 | 2.0 | Composition applicative | pending | |
 | LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | pending | |
 | LOT-20.3 | 2.0 | Securite | pending | |
@@ -48,7 +48,7 @@ Verifiee le 2026-12-25 : base SQLite versionnee, migrations 001-003, contrats et
 
 ## Porte v1.8 -> v1.9
 
-Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurrence et interface WPF du planificateur (verifiee a l'ecran), build 0 avertissement, 231 tests .NET, 13 tests Python. **En attente de validation humaine** avant LOT-20.0. Voir `docs/GATE-v1.9.md`.
+Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurrence et interface WPF du planificateur (verifiee a l'ecran), build 0 avertissement, 231 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-20.0 demarre. Voir `docs/GATE-v1.9.md`.
 
 ## Verification de la fenetre Planificateur (2026-12-25)
 
@@ -59,6 +59,16 @@ Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurre
 - Mode apercu : case « Autoriser l'execution reelle » decochee par defaut, message d'apercu affiche, execution reelle non declenchee.
 - Corrige apres verification : en-tetes de grilles et cases a cocher illisibles (texte sombre sur fond sombre) ; zone « Workflow JSON » reduite a un carre a cote du bouton « … » ; bouton « Fermer » et panneau d'en-tete etires ; formulaire coupe obligeant a defiler pour enregistrer ; message de statut non mis a jour apres enregistrement/suppression ; colonnes trop etroites (nom et identifiant tronques), affichage du nom de fichier du workflow.
 - Base de test creee puis supprimee apres verification (aucune donnee utilisateur modifiee).
+
+## Validation executee (LOT-20.0)
+
+- Inventaire avant migration : aucun P/Invoke hors `LdPlayerWindowService` (user32.dll, Windows uniquement) ; aucun paquet natif hors SQLite ; seuls paquets NuGet : `Microsoft.Data.Sqlite` 8.0.11, `Microsoft.NET.Test.Sdk` 17.12.0, `xunit` 2.9.3, `xunit.runner.visualstudio` 3.0.1.
+- Migration projet par projet (dans l'ordre Domain, Application, Infrastructure, Tests, App) : `net8.0` -> `net10.0`, WPF -> `net10.0-windows`, `LangVersion` 12.0 -> 14.0 ; `Microsoft.Data.Sqlite` 8.0.11 -> 10.0.16 (meme API, SQLite natif 2.1.14).
+- `dotnet restore OkScript.sln` : OK.
+- Build Debug et Release : 0 avertissement, 0 erreur.
+- Tests .NET : 231/231 sur `net10.0`.
+- `dotnet publish src/OkScript.App/OkScript.App.csproj -c Release -r win-x64 --self-contained false -o publish/win-x64` : OK ; l'executable publie demarre et reste actif (verifie par processus, fenetre non controlee).
+- Dossier `publish/` ajoute a `.gitignore`.
 
 ## Validation executee (LOT-19.4)
 
