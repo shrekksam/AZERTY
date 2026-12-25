@@ -17,7 +17,7 @@
 | TD-06 | Persistance | [x] 18.1-18.5 : base SQLite, migrations 001-003, contrats, depots, `RecoveryEngine` et tests etendus livres. Integration DI/UI hors perimetre (voir TD-01, TD-10). | 18.1 - 18.5 |
 | TD-07 | Planification | [x] 19.1-19.4 : modeles, declencheurs, graphe de dependances, `TaskSchedulerEngine`, migration 004, depots SQLite, concurrence et `SchedulerWindow` WPF livres avec tests. Execution reelle des jobs via le moteur v1.6 (MCP requis + autorisation explicite) ; branchement du graphe et historique UI restent en 20.x. | 19.1 - 20.2 |
 | TD-08 | MCP | `McpClient` utilise un timeout HTTP fixe de 30 s ; pas de decouverte dynamique multiprocessus, ni moniteur de sante. | 20.5 |
-| TD-09 | Securite | Masquage limite a deux regex dans `DiagnosticLogger` ; pas de DPAPI, ni validation de chemins/commandes centralisee. | 20.3 |
+| TD-09 | Securite | [x] 20.3 : `Infrastructure/Security` : DPAPI (`DpapiSecretProtector`), `SecretStore`, `SensitiveDataRedactor` branche dans `DiagnosticLogger`, `PathValidationService`, `CommandValidationService`, `SecurityPolicy`/`ScriptExecutionPolicy` (`run_code` desactive par defaut). | 20.3 |
 | TD-10 | App WPF | [x] 20.2 : `MainWindow.xaml.cs` reduit a une vue mince ; responsabilites dans `MainWindowViewModel`, `McpConnectionService`, `WorkflowRunner`, `WorkerHealthMonitor`, `DiagnosticExportService`, `WorkflowFileService`, `WindowNavigationService`, `DialogService` et `AppComposition`. | 20.2 |
 | TD-11 | App WPF | [x] 17.6 : editeur graphique livre ; `WorkflowEditorWindow` v1.6 conserve. | 17.6 |
 | TD-12 | LDPlayer | Chemin `C:\LDPlayer\LDPlayer9` code en dur comme valeur par defaut ; association index/serial a valider sur machine reelle. | 20.6 |

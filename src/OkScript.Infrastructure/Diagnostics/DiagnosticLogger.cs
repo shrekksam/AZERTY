@@ -1,26 +1,26 @@
 using System.Text.Json;
-using System.Text.RegularExpressions;
+using OkScript.Infrastructure.Security;
 
 namespace OkScript.Infrastructure.Diagnostics;
 
 public enum DiagnosticLevel { Trace, Information, Warning, Error, Critical }
 public sealed record DiagnosticEntry(DateTimeOffset Timestamp, DiagnosticLevel Level, string Source, string Message, int? ProcessId = null, string? ExceptionType = null);
 
-/// <summary>Append-only JSONL logger with bounded file size and basic secret redaction.</summary>
+/// <summary>Append-only JSONL logger with bounded file size and centralized secret redaction.</summary>
 public sealed class DiagnosticLogger
 {
-    private static readonly Regex Bearer = new(@"(?i)(Bearer\s+)[A-Za-z0-9._~+/-]+=*", RegexOptions.Compiled);
-    private static readonly Regex TokenAssignment = new(@"(?i)(token|access_token|api_key)(\s*[=:]\s*)[^\s,;]+", RegexOptions.Compiled);
     private readonly string _directory;
     private readonly long _maxBytes;
+    private readonly ISensitiveDataRedactor _redactor;
     private readonly object _gate = new();
     private readonly JsonSerializerOptions _json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    public DiagnosticLogger(string directory, long maxBytes = 5 * 1024 * 1024)
+    public DiagnosticLogger(string directory, long maxBytes = 5 * 1024 * 1024, ISensitiveDataRedactor? redactor = null)
     {
         if (string.IsNullOrWhiteSpace(directory)) throw new ArgumentException("Log directory is required.", nameof(directory));
         if (maxBytes < 64 * 1024) throw new ArgumentOutOfRangeException(nameof(maxBytes));
         _directory = Path.GetFullPath(directory); _maxBytes = maxBytes;
+        _redactor = redactor ?? new SensitiveDataRedactor();
         Directory.CreateDirectory(_directory);
     }
 
@@ -30,7 +30,7 @@ public sealed class DiagnosticLogger
     public void Write(DiagnosticLevel level, string source, string message, Exception? exception = null, int? processId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(source);
-        var safeMessage = Redact(message ?? string.Empty);
+        var safeMessage = _redactor.Redact(message ?? string.Empty);
         var entry = new DiagnosticEntry(DateTimeOffset.UtcNow, level, source, safeMessage, processId, exception?.GetType().FullName);
         lock (_gate)
         {
@@ -59,9 +59,4 @@ public sealed class DiagnosticLogger
         }
     }
 
-    private static string Redact(string value)
-    {
-        value = Bearer.Replace(value, "$1[REDACTED]");
-        return TokenAssignment.Replace(value, "$1$2[REDACTED]");
-    }
 }

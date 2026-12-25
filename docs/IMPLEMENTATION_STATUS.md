@@ -23,7 +23,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-20.0 | 2.0 | Migration .NET 10 | done | Cibles `net10.0` / `net10.0-windows`, `LangVersion 14.0`, `Microsoft.Data.Sqlite` 10.0.16 epingle ; build Debug/Release 0 avertissement, 231 tests, publication win-x64 verifiee (l'executable publie demarre). |
 | LOT-20.1 | 2.0 | Composition applicative | done | `Application/Composition` : `ApplicationServiceProvider` (singletons/transients, detection de cycle, liberation en ordre inverse), `IApplicationHost`/`ApplicationComposition` (demarrage unique idempotent, arret centralise, `StoppingToken`, etat `faulted`), `RecoveryService` heberge ; `AppComposition` racine WPF (provider, services heberges, `App.xaml.cs` demarre et arrete) ; `PythonRuntimeManager` (demarrage unique serialise), `McpClient` (liberation idempotente), `WorkerManager`/`WorkflowEngine` (`IAsyncDisposable`), `SchedulerService` (init unique, `IApplicationHostedService`), tokens lies a l'arret ; 17 tests. |
 | LOT-20.2 | 2.0 | Reduction de MainWindow.xaml.cs | done | `MainWindow` deplace dans `Views/` (vue mince, plus aucun acces Infrastructure) ; `ViewModels/MainWindowViewModel.cs` sans WPF ; `Services/` : `WindowNavigationService` + `IWindowPresenter`/`WpfWindowPresenter`, `DialogService`, `McpConnectionService`, `WorkflowRunner`, `WorkerHealthMonitor`, `DiagnosticExportService`, `WorkflowFileService`, `LdPlayerService`, `AppLog` ; nouveau projet `tests/OkScript.App.Tests` (12 tests). `LdPlayerDashboardWindow` garde ses acces Infrastructure (TD-01 partiel). |
-| LOT-20.3 | 2.0 | Securite | pending | |
+| LOT-20.3 | 2.0 | Securite | done | `Infrastructure/Security` : `ISecretProtector`/`DpapiSecretProtector` (DPAPI utilisateur, entropie optionnelle), `SecretStore` (fichier chiffre, jamais de clair), `ISensitiveDataRedactor`/`SensitiveDataRedactor` (Bearer, affectations, JSON, URL, exceptions) branche dans `DiagnosticLogger`, `PathValidationService` (repertoires autorises, traversee refusee), `CommandValidationService` (executables autorises, serial ADB explicite, caracteres de shell et commandes interdites), `SecurityPolicy` + `ScriptExecutionPolicy` (apercu par defaut, `run_code` desactive par defaut) ; 18 tests. |
 | LOT-20.4 | 2.0 | Isolation multi-appareils | pending | |
 | LOT-20.5 | 2.0 | MCP et Python | pending | |
 | LOT-20.6 | 2.0 | Qualification Windows | pending | |
@@ -59,6 +59,12 @@ Verifiee le 2026-12-25 : modeles, moteur, migration 004, depots SQLite, concurre
 - Mode apercu : case « Autoriser l'execution reelle » decochee par defaut, message d'apercu affiche, execution reelle non declenchee.
 - Corrige apres verification : en-tetes de grilles et cases a cocher illisibles (texte sombre sur fond sombre) ; zone « Workflow JSON » reduite a un carre a cote du bouton « … » ; bouton « Fermer » et panneau d'en-tete etires ; formulaire coupe obligeant a defiler pour enregistrer ; message de statut non mis a jour apres enregistrement/suppression ; colonnes trop etroites (nom et identifiant tronques), affichage du nom de fichier du workflow.
 - Base de test creee puis supprimee apres verification (aucune donnee utilisateur modifiee).
+
+## Validation executee (LOT-20.3)
+
+- Build Debug/Release : 0 avertissement, 0 erreur. Tests .NET : 290/290 (18 nouveaux tests de securite).
+- Verifie : aller-retour DPAPI, donnees alterees -> exception cryptographique, mauvais contexte (autre entropie) -> exception, entrees vides refusees ; coffre de secrets chiffre sur disque (aucun clair), persistance entre instances, lecture nulle avec mauvaise entropie ou valeur alteree, fichier corrompu refuse, noms invalides refuses ; masquage Bearer, token/password/api_key, JSON, URL et texte d'exception ; journal de diagnostic masque via le redacteur central ; chemins hors repertoire autorise, traversee `..`, prefixe voisin et chemins relatifs refuses ; commandes autorisees (adb avec `-s`, ldconsole), executables interdits, adb sans serial, metacharacteres de shell et commandes interdites refuses ; politique par defaut en apercu avec `run_code` refuse (permission insuffisante), execution reelle uniquement si mode apercu desactive et autorisation explicite, politique incoherente refusee.
+- Nouvelle dependance epinglee : `System.Security.Cryptography.ProtectedData` 6.0.0.
 
 ## Validation executee (LOT-20.2)
 

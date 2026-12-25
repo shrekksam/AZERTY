@@ -18,6 +18,7 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 | Projet | Package | Version |
 | --- | --- | --- |
 | Infrastructure | `Microsoft.Data.Sqlite` | 10.0.16 (epingle) |
+| Infrastructure | `System.Security.Cryptography.ProtectedData` | 6.0.0 (epingle, DPAPI Windows) |
 | Tests | `Microsoft.NET.Test.Sdk` | 17.12.0 |
 | Tests | `xunit` | 2.9.3 |
 | Tests | `xunit.runner.visualstudio` | 3.0.1 |
@@ -41,5 +42,5 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 
 ## Tests existants
 
-- `dotnet test OkScript.sln -c Release` : 260 tests xUnit (248 Infrastructure.Tests + 12 App.Tests).
+- `dotnet test OkScript.sln -c Release` : 290 tests xUnit (278 Infrastructure.Tests + 12 App.Tests).
 - `python -m pytest integration/python/tests tests/python -v` : 13 tests Python.
