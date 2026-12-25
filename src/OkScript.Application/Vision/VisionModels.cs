@@ -10,4 +10,5 @@ public sealed record VisionDetection(
 
 public sealed record VisionAnalysisResult(
     string ImagePath, int Width, int Height, string? OcrText,
-    IReadOnlyList<VisionDetection> Detections, IReadOnlyList<string> Warnings);
+    IReadOnlyList<VisionDetection> Detections, IReadOnlyList<string> Warnings,
+    string? DeviceSerial = null, double? ConfidenceThreshold = null);

@@ -8,7 +8,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-17.1 | 1.7 | Modele de donnees et contexte | done | Graphe, contexte isole par serial, store de variables, validateur, projection v1.6, 10 tests. |
 | LOT-17.2 | 1.7 | Moteur de conditions | done | 4 evaluateurs, registre, timeout/annulation, 15 tests. |
 | LOT-17.3 | 1.7 | IF / ELSE, LOOP, WAIT et VERIFY | done | ControlFlowEngine, 4 executeurs, limites/guard, non-rejeu tactile apres timeout, 16 tests. |
-| LOT-17.4 | 1.7 | Integration YOLO et OCR | pending | |
+| LOT-17.4 | 1.7 | Integration YOLO et OCR | done | IVisionAnalysisService, McpVisionAnalysisService, timeout/validation/serial, handler Python, 12 tests .NET + 10 tests Python. |
 | LOT-17.5 | 1.7 | GraphCompiler et compatibilite v1.6 | pending | |
 | LOT-17.6 | 1.7 | Editeur graphique WPF | pending | |
 | LOT-18.1 | 1.8 | Infrastructure SQLite | pending | |
@@ -37,6 +37,11 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-23.2 | 2.3 | Migrations SQLite | pending | |
 | LOT-23.3 | 2.3 | Rapports | pending | |
 | LOT-23.4 | 2.3 | Dashboard Analytics WPF | pending | |
+
+## Validation executee (LOT-17.4)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 103/103. Tests Python : 13/13.
 
 ## Validation executee (LOT-17.3)
 

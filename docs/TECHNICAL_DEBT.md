@@ -13,7 +13,7 @@
 | TD-02 | Moteur | [x] 17.3 : `WorkflowEngine` ne reessaie plus une action tactile apres timeout ; le graphe utilise `ControlFlowEngine`. | 17.3 |
 | TD-03 | Workflows | [x] 17.1-17.3 : graphe, conditions, IF/ELSE, LOOP borne, WAIT et VERIFY livres ; compilation et edition graphique restent a faire. | 17.5 - 17.6 |
 | TD-04 | Workflows | Modele de graphe et variables isolees livres (17.1) ; conditions, boucles et editeur graphique encore absents. | 17.2 - 17.6 |
-| TD-05 | Vision | `VisionAnalysisResult` ne porte pas le serial appareil ni de seuil cible ; pas de service de vision dedie avec timeout/annulation. | 17.4 |
+| TD-05 | Vision | [x] 17.4 : service vision/OCR avec serial, seuil, timeout, annulation et handler Python ; capture reelle LDPlayer non testee. | 17.4 |
 | TD-06 | Persistance | Aucune base SQLite, migration, checkpoint ni journal d'actions. | 18.1 - 18.5 |
 | TD-07 | Planification | Aucun scheduler ni dependances de taches. | 19.1 - 19.4 |
 | TD-08 | MCP | `McpClient` utilise un timeout HTTP fixe de 30 s ; pas de decouverte dynamique multiprocessus, ni moniteur de sante. | 20.5 |
