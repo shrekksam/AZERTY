@@ -1,9 +1,10 @@
 using System.Diagnostics;
 using OkScript.Application;
+using OkScript.Infrastructure.Python;
 
 namespace OkScript.Infrastructure;
 
-public sealed class PythonRuntimeManager : IAsyncDisposable
+public sealed class PythonRuntimeManager : IPythonProcessLauncher, IAsyncDisposable
 {
     private readonly McpConnectionInfoReader _connectionReader;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -14,8 +15,10 @@ public sealed class PythonRuntimeManager : IAsyncDisposable
         => _connectionReader = connectionReader;
 
     public event EventHandler<string>? OutputReceived;
+    public event EventHandler<int?>? Exited;
     public Process? Process => _process;
     public bool IsRunning => _process is { HasExited: false };
+    public int? ProcessId => _process is { HasExited: false } process ? process.Id : null;
 
     /// <summary>Starts the Python runtime once; a concurrent or repeated start is refused.</summary>
     public async Task StartAsync(RuntimeOptions options, CancellationToken cancellationToken = default)
@@ -72,6 +75,7 @@ public sealed class PythonRuntimeManager : IAsyncDisposable
                 throw new InvalidOperationException("Failed to start Python runtime.");
 
             _process = process;
+            process.Exited += (_, _) => Exited?.Invoke(this, SafeExitCode(process));
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
 
@@ -130,6 +134,13 @@ public sealed class PythonRuntimeManager : IAsyncDisposable
             }
         }
         finally { _gate.Release(); }
+    }
+
+    private static int? SafeExitCode(Process process)
+    {
+        try { return process.HasExited ? process.ExitCode : null; }
+        catch (InvalidOperationException) { return null; }
+        catch (System.ComponentModel.Win32Exception) { return null; }
     }
 
     public async ValueTask DisposeAsync()

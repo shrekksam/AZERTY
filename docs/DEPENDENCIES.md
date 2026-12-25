@@ -42,5 +42,5 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 
 ## Tests existants
 
-- `dotnet test OkScript.sln -c Release` : 306 tests xUnit (294 Infrastructure.Tests + 12 App.Tests).
+- `dotnet test OkScript.sln -c Release` : 325 tests xUnit (313 Infrastructure.Tests + 12 App.Tests).
 - `python -m pytest integration/python/tests tests/python -v` : 13 tests Python.
