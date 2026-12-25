@@ -1,0 +1,24 @@
+{
+  "name": "ADB template multi-appareil",
+  "description": "Chaque étape est répliquée sur chaque appareil sélectionné dans le dashboard.",
+  "max_parallelism": 4,
+  "steps": [
+    {
+      "id": "capture-initiale",
+      "worker": "ldplayer-adb",
+      "device_serial": "*",
+      "action": "capture",
+      "timeout_seconds": 30,
+      "retries": 0
+    },
+    {
+      "id": "home",
+      "worker": "ldplayer-adb",
+      "device_serial": "*",
+      "action": "keyevent",
+      "key_code": 3,
+      "timeout_seconds": 15,
+      "retries": 0
+    }
+  ]
+}

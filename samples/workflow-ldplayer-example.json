@@ -1,0 +1,33 @@
+{
+  "name": "Exemple pilotage LDPlayer",
+  "description": "Actions séquentielles sur une instance ADB explicitement ciblée.",
+  "max_parallelism": 1,
+  "steps": [
+    {
+      "id": "capture-initiale",
+      "worker": "ldplayer-adb",
+      "device_serial": "emulator-5554",
+      "action": "capture",
+      "timeout_seconds": 30,
+      "retries": 0
+    },
+    {
+      "id": "tap-exemple",
+      "worker": "ldplayer-adb",
+      "device_serial": "emulator-5554",
+      "action": "tap",
+      "x": 540,
+      "y": 960,
+      "timeout_seconds": 15,
+      "retries": 0
+    },
+    {
+      "id": "capture-verification",
+      "worker": "ldplayer-adb",
+      "device_serial": "emulator-5554",
+      "action": "capture",
+      "timeout_seconds": 30,
+      "retries": 0
+    }
+  ]
+}

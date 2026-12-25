@@ -1,0 +1,113 @@
+<Window x:Class="OkScript.App.WorkflowEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Éditeur de workflows" Height="760" Width="1180"
+        MinHeight="620" MinWidth="980" WindowStartupLocation="CenterOwner"
+        Background="#101923" Foreground="#E8EEF7">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="ÉDITEUR DE WORKFLOWS" FontSize="12" Foreground="#8FA4BF" FontWeight="SemiBold"/>
+                <TextBlock Text="Construire, valider et enregistrer un scénario JSON" FontSize="21" FontWeight="SemiBold" Margin="0,5,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Ouvrir JSON…" Padding="14,8" Margin="4" Click="Open_Click"/>
+                <Button Content="Enregistrer sous…" Padding="14,8" Margin="4" Click="Save_Click"/>
+            </StackPanel>
+        </DockPanel>
+        <Border Grid.Row="1" Background="#172334" CornerRadius="8" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Nom du workflow" Foreground="#A9B8CB" Margin="0,0,0,5"/>
+                    <TextBox x:Name="WorkflowNameText" Text="Nouveau workflow" Padding="8"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="Description" Foreground="#A9B8CB" Margin="0,0,0,5"/>
+                    <TextBox x:Name="DescriptionText" Padding="8"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Parallélisme" Foreground="#A9B8CB" Margin="0,0,0,5"/>
+                    <TextBox x:Name="ParallelismText" Text="1" Padding="8"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+            <Border Background="#172334" CornerRadius="8" Padding="12" Margin="0,0,12,0">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <WrapPanel Margin="0,0,0,10">
+                        <Button Content="+ Tap" Tag="tap" Padding="12,7" Margin="2" Click="AddAdbStep_Click"/>
+                        <Button Content="+ Swipe" Tag="swipe" Padding="12,7" Margin="2" Click="AddAdbStep_Click"/>
+                        <Button Content="+ KeyEvent" Tag="keyevent" Padding="12,7" Margin="2" Click="AddAdbStep_Click"/>
+                        <Button Content="+ Capture" Tag="capture" Padding="12,7" Margin="2" Click="AddAdbStep_Click"/>
+                        <Button Content="+ Script Python" Tag="okscript-task" Padding="12,7" Margin="2" Click="AddFileStep_Click"/>
+                        <Button Content="+ Analyse image" Tag="vision-analyze" Padding="12,7" Margin="2" Click="AddFileStep_Click"/>
+                    </WrapPanel>
+                    <DataGrid Grid.Row="1" x:Name="StepsGrid" AutoGenerateColumns="False" CanUserAddRows="False"
+                              SelectionMode="Single" SelectionUnit="FullRow" SelectionChanged="StepsGrid_SelectionChanged" Background="#101923" Foreground="#E8EEF7"
+                              HeadersVisibility="Column" GridLinesVisibility="Horizontal" RowBackground="#172334"
+                              AlternatingRowBackground="#1D2B3E" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="42"/>
+                            <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="*"/>
+                            <DataGridTextColumn Header="Worker" Binding="{Binding Worker}" Width="125"/>
+                            <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="90"/>
+                            <DataGridTextColumn Header="Cible / fichier" Binding="{Binding Target}" Width="2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Button Content="↑ Monter" Padding="11,7" Margin="2" Click="MoveUp_Click"/>
+                        <Button Content="↓ Descendre" Padding="11,7" Margin="2" Click="MoveDown_Click"/>
+                        <Button Content="Supprimer" Padding="11,7" Margin="2" Click="Delete_Click"/>
+                        <Button Content="Valider" Padding="11,7" Margin="2" Click="Validate_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Background="#172334" CornerRadius="8" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="PROPRIÉTÉS DE L'ÉTAPE" Foreground="#8FA4BF" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <TextBlock Text="Identifiant" Foreground="#A9B8CB"/><TextBox x:Name="StepIdText" Padding="7" Margin="0,4,0,9"/>
+                        <TextBlock Text="Worker" Foreground="#A9B8CB"/><ComboBox x:Name="WorkerCombo" Padding="5" Margin="0,4,0,9" SelectionChanged="WorkerCombo_SelectionChanged">
+                            <ComboBoxItem Content="ldplayer-adb"/><ComboBoxItem Content="okscript-task"/><ComboBoxItem Content="vision-analyze"/>
+                        </ComboBox>
+                        <TextBlock Text="Action ADB" Foreground="#A9B8CB"/><ComboBox x:Name="ActionCombo" Padding="5" Margin="0,4,0,9">
+                            <ComboBoxItem Content="tap"/><ComboBoxItem Content="swipe"/><ComboBoxItem Content="keyevent"/><ComboBoxItem Content="capture"/>
+                        </ComboBox>
+                        <TextBlock Text="Serial ADB (* pour modèle multi-appareil)" Foreground="#A9B8CB"/><TextBox x:Name="SerialText" Text="*" Padding="7" Margin="0,4,0,9"/>
+                        <TextBlock Text="Fichier (chemin relatif ou absolu)" Foreground="#A9B8CB"/><DockPanel Margin="0,4,0,9"><TextBox x:Name="FileText" Padding="7"/><Button Content="…" Padding="10,5" Margin="5,0,0,0" Click="BrowseFile_Click"/></DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,5,0"><TextBlock Text="X" Foreground="#A9B8CB"/><TextBox x:Name="XText" Padding="7" Margin="0,4,0,8"/></StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0"><TextBlock Text="Y" Foreground="#A9B8CB"/><TextBox x:Name="YText" Padding="7" Margin="0,4,0,8"/></StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,5,0"><TextBlock Text="X2 (swipe)" Foreground="#A9B8CB"/><TextBox x:Name="X2Text" Padding="7" Margin="0,4,0,8"/></StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0"><TextBlock Text="Y2 (swipe)" Foreground="#A9B8CB"/><TextBox x:Name="Y2Text" Padding="7" Margin="0,4,0,8"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Key code" Foreground="#A9B8CB"/><TextBox x:Name="KeyCodeText" Padding="7" Margin="0,4,0,8"/>
+                        <TextBlock Text="Durée swipe (ms)" Foreground="#A9B8CB"/><TextBox x:Name="DurationText" Text="300" Padding="7" Margin="0,4,0,8"/>
+                        <TextBlock Text="Timeout (secondes)" Foreground="#A9B8CB"/><TextBox x:Name="TimeoutText" Text="900" Padding="7" Margin="0,4,0,8"/>
+                        <TextBlock Text="Retries" Foreground="#A9B8CB"/><TextBox x:Name="RetriesText" Text="0" Padding="7" Margin="0,4,0,8"/>
+                        <Button Content="Appliquer les propriétés à l'étape" Padding="12,9" Margin="0,8,0,0" Click="ApplyStep_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+        <Border Grid.Row="3" Background="#172334" CornerRadius="8" Padding="10" Margin="0,12,0,0">
+            <DockPanel>
+                <TextBlock x:Name="StatusText" Text="Mode aperçu : l'éditeur ne lance aucune commande ADB." Foreground="#A9B8CB" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                <Button DockPanel.Dock="Right" Content="Fermer" Padding="14,7" Margin="8,0,0,0" Click="Close_Click"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

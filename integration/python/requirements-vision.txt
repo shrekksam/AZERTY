@@ -1,0 +1,5 @@
+# Optional. Install into the same Python environment as ok-script only when needed.
+opencv-python>=4.9,<5
+pytesseract>=0.3.10,<1
+# YOLO is separately optional; install ultralytics and its compatible PyTorch build
+# according to the target machine / CUDA requirements.

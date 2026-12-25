@@ -1,0 +1,32 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OkScript.Domain", "src\OkScript.Domain\OkScript.Domain.csproj", "{A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0101}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OkScript.Application", "src\OkScript.Application\OkScript.Application.csproj", "{A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0102}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OkScript.Infrastructure", "src\OkScript.Infrastructure\OkScript.Infrastructure.csproj", "{A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0103}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OkScript.App", "src\OkScript.App\OkScript.App.csproj", "{A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0104}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OkScript.Infrastructure.Tests", "tests\OkScript.Infrastructure.Tests\OkScript.Infrastructure.Tests.csproj", "{A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0105}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|Any CPU = Debug|Any CPU
+        Release|Any CPU = Release|Any CPU
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0101}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0101}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0102}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0102}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0103}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0103}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0104}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0104}.Debug|Any CPU.Build.0 = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0105}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+        {A2B0C101-0F6E-4E9D-9F3C-1C3A8E3A0105}.Debug|Any CPU.Build.0 = Debug|Any CPU
+    EndGlobalSection
+EndGlobal

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OkScript.Domain\OkScript.Domain.csproj" />
+    <ProjectReference Include="..\OkScript.Application\OkScript.Application.csproj" />
+    <ProjectReference Include="..\OkScript.Infrastructure\OkScript.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

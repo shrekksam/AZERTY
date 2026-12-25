@@ -1,0 +1,13 @@
+# EXEMPLE D'INTEGRATION — à adapter au point réel de création du serveur MCP.
+# Ne pas coller ce fragment en supposant que l'objet s'appelle `mcp` ou `runner.app`.
+# Vérifier dans l'installation ok-script 3.0.28 quelle instance reçoit @mcp.tool().
+
+from okscript_hybrid_vision import register_vision_tools
+
+# Une fois l'instance FastMCP/MCP existante créée :
+register_vision_tools(existing_mcp_instance)
+
+# Puis démarrer normalement le serveur MCP ok-script.
+# Vérifier ensuite que tools/list annonce :
+# - vision_capabilities
+# - analyze_image

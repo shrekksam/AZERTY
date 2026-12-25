@@ -1,0 +1,12 @@
+{
+  "name": "bounded continuous visual automation",
+  "interval_milliseconds": 1500,
+  "minimum_stable_detections": 2,
+  "tap_cooldown_milliseconds": 5000,
+  "maximum_actions_per_device": 20,
+  "allow_tap": false,
+  "maximum_parallel_devices": 2,
+  "target_label": "button",
+  "minimum_confidence": 0.7,
+  "safety": "Tap disabled by default; confirm display scaling, class mapping and app-specific target before enabling."
+}

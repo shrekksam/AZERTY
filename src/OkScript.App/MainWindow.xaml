@@ -1,0 +1,97 @@
+<Window x:Class="OkScript.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ok-script — Hybrid Control Center"
+        Width="1180" Height="780" MinWidth="980" MinHeight="650"
+        Background="{StaticResource AppBackground}"
+        Foreground="{StaticResource PrimaryText}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="OK-SCRIPT CONTROL CENTER" FontSize="13" Foreground="{StaticResource SecondaryText}" FontWeight="SemiBold"/>
+            <TextBlock Text="Centre de contrôle hybride" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+            <TextBlock Text="WPF · .NET 8 · Python Runtime · MCP" Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <Border Grid.Row="1" Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="16" Margin="0,22,0,18">
+            <DockPanel>
+                <StackPanel>
+                    <TextBlock Text="ÉTAT DU RUNTIME" FontSize="11" Foreground="{StaticResource SecondaryText}"/>
+                    <TextBlock x:Name="RuntimeStatusText" Text="Non configuré" FontSize="19" FontWeight="SemiBold" Margin="0,5,0,0"/>
+                    <TextBlock x:Name="RuntimeDetailsText" Text="Définissez OK_SCRIPT_PROJECT puis connectez le runtime Python." Foreground="{StaticResource SecondaryText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button x:Name="CheckConnectionButton" DockPanel.Dock="Right" Content="Connecter / actualiser" Padding="18,10" VerticalAlignment="Center" Click="CheckConnection_Click"/>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="NAVIGATION" Foreground="{StaticResource SecondaryText}" FontSize="11" Margin="8,4,0,12"/>
+                    <Button Content="Vue d'ensemble" Margin="0,2" Padding="12"/>
+                    <Button Content="Périphériques" Margin="0,2" Padding="12" Click="RefreshDevices_Click"/>
+                    <Button Content="Supervision LDPlayer" Margin="0,2" Padding="12" Click="OpenLdPlayerDashboard_Click"/>
+                    <Button Content="Tâches" Margin="0,2" Padding="12"/>
+                    <Button Content="Workflows" Margin="0,2" Padding="12" Click="SelectWorkflow_Click"/>
+                    <Button Content="Capture &amp; Vision" Margin="0,2" Padding="12" IsEnabled="False"/>
+                    <Button Content="Diagnostics / Export" Margin="0,2" Padding="12" Click="ShowDiagnostics_Click"/>
+                    <Button Content="Paramètres" Margin="0,2" Padding="12" IsEnabled="False"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="22" Margin="16,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="2*"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="120"/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Supervision des tâches" FontSize="21" FontWeight="SemiBold"/>
+                        <TextBlock Text="Lancez un fichier Python Task(BaseTask), puis suivez son cycle de vie." Foreground="{StaticResource SecondaryText}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1" Margin="0,18,0,10">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="TaskPathTextBox" Height="36" VerticalContentAlignment="Center" Padding="9,4" ToolTip="Chemin absolu vers un fichier .py contenant class Task(BaseTask)"/>
+                        <Button Grid.Column="1" Content="Lister" Margin="8,0,0,0" Padding="14,7" Click="ListTasks_Click"/>
+                        <Button Grid.Column="2" Content="Lancer" Margin="8,0,0,0" Padding="14,7" Click="RunTask_Click"/>
+                        <Button x:Name="StopTaskButton" Grid.Column="3" Content="Arrêter" Margin="8,0,0,0" Padding="14,7" IsEnabled="False" Click="StopTask_Click"/>
+                    </Grid>
+                    <DockPanel Grid.Row="2" Margin="0,0,0,10">
+                        <TextBlock x:Name="RunStateText" Text="Aucune exécution" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="RunPhaseText" DockPanel.Dock="Right" Text="" Foreground="{StaticResource SecondaryText}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBox Grid.Row="3" x:Name="OutputTextBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="12" FontFamily="Consolas" FontSize="12"/>
+                    <DockPanel Grid.Row="4" Margin="0,12,0,6">
+                        <TextBlock Text="Périphériques détectés" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button x:Name="RefreshDevicesButton" Content="Actualiser" Padding="12,6" Margin="4,0" Click="RefreshDevices_Click"/>
+                            <Button x:Name="CaptureButton" Content="Capture cible" Padding="12,6" Margin="4,0" Click="CaptureTarget_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ListBox Grid.Row="5" x:Name="DevicesListBox" Padding="6" DisplayMemberPath="."/>
+                    <DockPanel Grid.Row="6" Margin="0,8,0,0">
+                        <TextBlock Text="Instances LDPlayer détectées" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button x:Name="DetectLdPlayerButton" Content="Détecter LDPlayer" Padding="12,5" Margin="4,0" Click="DetectLdPlayer_Click"/>
+                            <Button x:Name="ArrangeLdPlayerButton" Content="Organiser" Padding="12,5" Margin="4,0" Click="ArrangeLdPlayer_Click"/>
+                            <Button x:Name="CaptureLdPlayerButton" Content="Capturer sélection" Padding="12,5" Margin="4,0" Click="CaptureLdPlayer_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ListBox Grid.Row="7" x:Name="LdPlayerListBox" Padding="5" DisplayMemberPath="."/>
+                    <DockPanel Grid.Row="8" Margin="0,8,0,0">
+                        <TextBlock Text="Workflow JSON" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <TextBox x:Name="WorkflowPathTextBox" Width="270" Height="30" VerticalContentAlignment="Center" Padding="6" Margin="6,0"/>
+                            <Button x:Name="RunWorkflowButton" Content="Exécuter" Padding="12,5" Click="RunWorkflow_Click"/>
+                            <Button x:Name="CancelWorkflowButton" Content="Annuler" Padding="12,5" Margin="6,0,0,0" IsEnabled="False" Click="CancelWorkflow_Click"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="3" Margin="2,14,0,0"><TextBlock Text="Prototype technique — runtime Python externe et serveur MCP local." Foreground="{StaticResource SecondaryText}"/><TextBlock x:Name="HealthStatusText" DockPanel.Dock="Right" Text="Métriques indisponibles" Foreground="{StaticResource SecondaryText}"/></DockPanel>
+    </Grid>
+</Window>

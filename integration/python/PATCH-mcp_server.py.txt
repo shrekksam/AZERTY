@@ -1,0 +1,15 @@
+# Patch for the exact ok-script 3.0.28 source layout.
+# 1) Extend create_mcp_app signature:
+#    def create_mcp_app(runner, token, port, request_exit=None, device_manager=None):
+# 2) Immediately before `security = TransportSecuritySettings(...)`, insert:
+
+    from integration.python.okscript_hybrid_mcp_extension import register_device_tools
+    register_device_tools(mcp, device_manager)
+
+# 3) In LocalMcpServer.start(), replace the create_mcp_app call with:
+
+            app = create_mcp_app(self.runner, self.token, self.port, self.exit_process,
+                                 device_manager=self.runtime.device_manager)
+
+# The runtime object in LocalMcpServer owns `device_manager` (verified in ok/__init__.py).
+# This keeps the extension read-only and does not change task execution behavior.

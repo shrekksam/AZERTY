@@ -1,0 +1,15 @@
+{
+  "name": "Analyse visuelle locale",
+  "description": "Analyse une image existante avec OpenCV et OCR facultatif.",
+  "max_parallelism": 1,
+  "steps": [
+    {
+      "id": "inspect-screen-capture",
+      "worker": "vision-analyze",
+      "file": "captures/ecran.png",
+      "timeout_seconds": 120,
+      "retries": 0,
+      "continue_on_error": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Workflow édité - modèle multi-appareil",
+  "description": "Exemple minimal à ouvrir dans l'éditeur WPF.",
+  "max_parallelism": 2,
+  "steps": [
+    {
+      "id": "capture_initiale",
+      "worker": "ldplayer-adb",
+      "device_serial": "*",
+      "action": "capture",
+      "timeout_seconds": 30,
+      "retries": 0
+    },
+    {
+      "id": "tap_cible",
+      "worker": "ldplayer-adb",
+      "device_serial": "*",
+      "action": "tap",
+      "x": 100,
+      "y": 100,
+      "timeout_seconds": 30,
+      "retries": 0
+    }
+  ]
+}

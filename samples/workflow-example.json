@@ -1,0 +1,23 @@
+{
+  "name": "Exemple séquentiel ok-script",
+  "description": "Exécute deux tâches Python l'une après l'autre.",
+  "max_parallelism": 1,
+  "steps": [
+    {
+      "id": "initialisation",
+      "worker": "okscript-task",
+      "file": "tasks/01_initialisation.py",
+      "timeout_seconds": 300,
+      "retries": 1,
+      "continue_on_error": false
+    },
+    {
+      "id": "traitement",
+      "worker": "okscript-task",
+      "file": "tasks/02_traitement.py",
+      "timeout_seconds": 900,
+      "retries": 0,
+      "continue_on_error": false
+    }
+  ]
+}
