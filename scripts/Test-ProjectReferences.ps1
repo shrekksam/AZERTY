@@ -78,7 +78,7 @@ foreach ($f in $csFiles) {
 }
 
 # ADB commands without explicit serial.
-$ldplayer = Get-ChildItem -Path "src" -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch "\\(bin|obj)\\" }
+$ldplayer = Get-ChildItem -Path "src\OkScript.Infrastructure\LdPlayer" -Recurse -Filter *.cs | Where-Object { $_.FullName -notmatch "\\(bin|obj)\\" }
 foreach ($f in $ldplayer) {
     $lines = Get-Content $f.FullName
     $i = 0
