@@ -14,7 +14,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-18.1 | 1.8 | Infrastructure SQLite | done | Microsoft.Data.Sqlite 8.0.11 epingle, base dans `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, runner transactionnel, initialiseur, depots, 8 tests de migration. |
 | LOT-18.2 | 1.8 | Migrations SQL | done | Livre avec 18.1 sur demande explicite : migrations 001 (Executions, ExecutionEvents), 002 (ActionJournal), 003 (Checkpoints), idempotence et rollback testes. |
 | LOT-18.3 | 1.8 | Contrats de persistance | done | Modeles et interfaces dans `OkScript.Application.Persistence` (`IExecutionRepository`, `ICheckpointRepository`, `IActionJournalRepository`, `IExecutionEventRepository`, `IPersistenceInitializer`) ; depots SQLite et initialiseur conformes ; 10 tests de contrat. |
-| LOT-18.4 | 1.8 | RecoveryEngine | pending | |
+| LOT-18.4 | 1.8 | RecoveryEngine | done | `Application/Recovery` : analyse des executions interrompues, propositions Resume/Restart/Verify/Examine, validation du dernier checkpoint par execution et serial, restauration du contexte, actions non resolues jamais rejouees ; 19 tests. |
 | LOT-18.5 | 1.8 | Tests | pending | |
 | LOT-19.1 | 1.9 | Modeles | pending | |
 | LOT-19.2 | 1.9 | Moteur | pending | |
@@ -41,6 +41,12 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 ## Porte v1.6 -> v1.7
 
 Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 avertissement, 125 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-18.1 demarre. Voir `docs/GATE-v1.7.md`.
+
+## Validation executee (LOT-18.4)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 162/162 (19 nouveaux tests RecoveryEngine). Tests Python : 13/13.
+- Verifie : scan des executions interrompues, reprise au dernier checkpoint (variables, compteurs de boucle, noeuds completes, noeud de reprise), isolation par execution et serial, actions Prepared/Submitted/Unknown -> Verify sans rejeu et reprise refusee, reprise possible apres verification Confirmed/Failed, checkpoint absent -> Restart, checkpoint corrompu ou execution terminee -> Examine.
 
 ## Validation executee (LOT-18.3)
 
