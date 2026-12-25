@@ -10,8 +10,8 @@
 | ID | Zone | Description | Lot cible |
 | --- | --- | --- | --- |
 | TD-01 | WPF | `MainWindow.xaml.cs` et `LdPlayerDashboardWindow.xaml.cs` accedent directement a `OkScript.Infrastructure` (MCP, ADB, Python, diagnostic). | 17.6 / 20.2 |
-| TD-02 | Moteur | `WorkflowEngine` reessaie toute etape en echec, y compris `tap`/`swipe` ADB dont le resultat est inconnu apres timeout. | 17.3 |
-| TD-03 | Workflows | Pas de graphe, de conditions IF/ELSE, de boucles LOOP, de WAIT ni de VERIFY ; schema sequentiel uniquement. | 17.1 - 17.3 |
+| TD-02 | Moteur | [x] 17.3 : `WorkflowEngine` ne reessaie plus une action tactile apres timeout ; le graphe utilise `ControlFlowEngine`. | 17.3 |
+| TD-03 | Workflows | [x] 17.1-17.3 : graphe, conditions, IF/ELSE, LOOP borne, WAIT et VERIFY livres ; compilation et edition graphique restent a faire. | 17.5 - 17.6 |
 | TD-04 | Workflows | Modele de graphe et variables isolees livres (17.1) ; conditions, boucles et editeur graphique encore absents. | 17.2 - 17.6 |
 | TD-05 | Vision | `VisionAnalysisResult` ne porte pas le serial appareil ni de seuil cible ; pas de service de vision dedie avec timeout/annulation. | 17.4 |
 | TD-06 | Persistance | Aucune base SQLite, migration, checkpoint ni journal d'actions. | 18.1 - 18.5 |

@@ -52,6 +52,7 @@ public sealed class WorkflowEngine(WorkerManager workers)
                     progress?.Report((step.Id, "running", attempt));
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
                     timeout.CancelAfter(TimeSpan.FromSeconds(step.TimeoutSeconds));
+                    var timedOut = false;
                     try
                     {
                         execution = await worker.ExecuteAsync(step, timeout.Token).ConfigureAwait(false);
@@ -62,8 +63,15 @@ public sealed class WorkflowEngine(WorkerManager workers)
                     {
                         throw;
                     }
+                    catch (OperationCanceledException)
+                    {
+                        timedOut = true;
+                        lastException = new TimeoutException($"Étape '{step.Id}' : délai dépassé (résultat inconnu).");
+                    }
                     catch (Exception ex) { lastException = ex; }
 
+                    // An action whose result is unknown (timeout) must never be replayed blindly.
+                    if (timedOut && IsTactileAction(step)) break;
                     if (attempt <= step.Retries)
                         await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt), ct).ConfigureAwait(false);
                 }
@@ -91,4 +99,10 @@ public sealed class WorkflowEngine(WorkerManager workers)
         return new WorkflowRunResult(definition.Name, workflowFailed ? "failed" : "succeeded",
             results, started, DateTimeOffset.UtcNow);
     }
+
+    private static bool IsTactileAction(WorkflowStep step) =>
+        step.Worker.Equals("ldplayer-adb", StringComparison.OrdinalIgnoreCase) &&
+        (string.Equals(step.Action, "tap", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(step.Action, "swipe", StringComparison.OrdinalIgnoreCase) ||
+         string.Equals(step.Action, "keyevent", StringComparison.OrdinalIgnoreCase));
 }
