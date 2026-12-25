@@ -11,8 +11,8 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-17.4 | 1.7 | Integration YOLO et OCR | done | IVisionAnalysisService, McpVisionAnalysisService, timeout/validation/serial, handler Python, 12 tests .NET + 10 tests Python. |
 | LOT-17.5 | 1.7 | GraphCompiler et compatibilite v1.6 | done | GraphCompiler (cycles, boucles, ports), compatibilite v1.6, migrator et convertisseur JSON, 12 tests. |
 | LOT-17.6 | 1.7 | Editeur graphique WPF | done | Modele d'edition, ViewModels, controles WPF, fenetre editeur, navigation, 10 tests ; interface non vue visuellement. |
-| LOT-18.1 | 1.8 | Infrastructure SQLite | pending | |
-| LOT-18.2 | 1.8 | Migrations SQL | pending | |
+| LOT-18.1 | 1.8 | Infrastructure SQLite | done | Microsoft.Data.Sqlite 8.0.11 epingle, base dans `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, runner transactionnel, initialiseur, depots, 8 tests de migration. |
+| LOT-18.2 | 1.8 | Migrations SQL | done | Livre avec 18.1 sur demande explicite : migrations 001 (Executions, ExecutionEvents), 002 (ActionJournal), 003 (Checkpoints), idempotence et rollback testes. |
 | LOT-18.3 | 1.8 | Contrats de persistance | pending | |
 | LOT-18.4 | 1.8 | RecoveryEngine | pending | |
 | LOT-18.5 | 1.8 | Tests | pending | |
@@ -40,7 +40,13 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 
 ## Porte v1.6 -> v1.7
 
-Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 avertissement, 125 tests .NET, 13 tests Python. **En attente de validation humaine** avant LOT-18.1. Voir `docs/GATE-v1.7.md`.
+Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 avertissement, 125 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-18.1 demarre. Voir `docs/GATE-v1.7.md`.
+
+## Validation executee (LOT-18.1)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 133/133 (8 nouveaux tests de migration et de depots). Tests Python : 13/13.
+- Base par defaut dans `LocalApplicationData` ; migrations 001-003 appliquees transaction par transaction ; echec de migration annule tout ; base plus recente refusee ; cles etrangeres actives.
 
 ## Validation executee (LOT-17.6)
 

@@ -153,3 +153,7 @@ Les opérateurs conditionnels SI/ALORS/SINON, les boucles et les branches ne son
 Le moteur commun compile des graphes de workflow (`WorkflowGraph`, schema 2) et exécute les noeuds `start`, `end`, `ldplayer-adb`, `okscript-task`, `vision-analyze`, `if`, `loop`, `wait` et `verify`. Les conditions (variable, comparaison, YOLO, OCR) sont évaluées avec timeout et annulation. Les limites par défaut sont 10 000 noeuds, 100 itérations par boucle, 1 heure d'exécution et 5 minutes par WAIT. Les workflows v1.6 (`steps`) restent importables et migrés automatiquement. Une action tactile dont le résultat est inconnu après timeout n'est jamais rejouée.
 
 L'éditeur graphique s'ouvre depuis « Éditeur graphique » dans la fenêtre principale, le tableau de bord LDPlayer ou l'éditeur v1.6. Il propose palette de blocs, déplacement, ports/connexions, propriétés JSON, zoom, validation, enregistrement JSON et coloration d'état d'exécution. Le mode aperçu reste par défaut : l'éditeur n'appelle jamais ADB ni Python. Voir `docs/GATE-v1.7.md` pour l'état de la porte de version.
+
+## Base locale (v1.8)
+
+La persistance locale utilise SQLite via `Microsoft.Data.Sqlite` 8.0.11 (version épinglée). Par défaut, la base est `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, jamais dans le dossier d'installation. Les migrations 001 à 003 créent `Executions`, `ExecutionEvents`, `ActionJournal` et `Checkpoints` ; chaque migration s'applique dans sa propre transaction, la réapplication est sans effet et une base plus récente que l'application est refusée sans modification.

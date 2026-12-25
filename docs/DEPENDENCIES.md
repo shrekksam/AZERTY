@@ -1,4 +1,4 @@
-# Dependances (v1.6)
+# Dependances (v1.8)
 
 ## References entre projets
 
@@ -16,11 +16,12 @@ Aucun cycle. Les regles de couche sont verifiees par `scripts/Test-ProjectRefere
 
 | Projet | Package | Version |
 | --- | --- | --- |
+| Infrastructure | `Microsoft.Data.Sqlite` | 8.0.11 (epingle) |
 | Tests | `Microsoft.NET.Test.Sdk` | 17.12.0 |
 | Tests | `xunit` | 2.9.3 |
 | Tests | `xunit.runner.visualstudio` | 3.0.1 |
 
-Aucun package dans les projets de production. Les futures migrations (SQLite, DI, logging) doivent epingler des versions compatibles.
+`Microsoft.Data.Sqlite` 8.0.11 est epingle dans `OkScript.Infrastructure.csproj` ; il apporte SQLite natif (SQLitePCLRaw.bundle_e_sqlite3) sans telechargement manuel. Les futures dependances (DI, logging) doivent aussi etre epinglees. Base par defaut : `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db` (jamais le dossier d'installation).
 
 ## SDK et frameworks
 
@@ -39,5 +40,5 @@ Aucun package dans les projets de production. Les futures migrations (SQLite, DI
 
 ## Tests existants
 
-- `dotnet test OkScript.sln -c Release` : 50 tests xUnit.
-- `python -m pytest tests/python -v` : 3 tests Python.
+- `dotnet test OkScript.sln -c Release` : 133 tests xUnit.
+- `python -m pytest integration/python/tests tests/python -v` : 13 tests Python.
