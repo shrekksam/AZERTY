@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -120,13 +121,13 @@ public partial class SchedulerWindow : Window
         schedule.Enabled ? "Oui" : "Non",
         schedule.NextRunAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss") ?? "—",
         schedule.LastStatus ?? "—",
-        schedule.WorkflowPath);
+        WorkflowLabel(schedule.WorkflowPath));
 
     private static SchedulerJobRow ToRow(ScheduledJob job) => new(
         job.JobId,
         job.Status,
         job.ScheduleId ?? "—",
-        job.WorkflowName ?? job.WorkflowPath,
+        job.WorkflowName ?? WorkflowLabel(job.WorkflowPath),
         job.DeviceSerial ?? "—",
         JobPriority.Label(job.Priority),
         job.ScheduledFor.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss"),
@@ -134,6 +135,12 @@ public partial class SchedulerWindow : Window
         job.FinishedAt?.ToLocalTime().ToString("HH:mm:ss") ?? "—",
         job.ExecutionId ?? "—",
         job.Error ?? string.Empty);
+
+    private static string WorkflowLabel(string path)
+    {
+        var name = Path.GetFileName(path);
+        return string.IsNullOrWhiteSpace(name) ? path : name;
+    }
 
     // ---- header actions ----------------------------------------------------
 
@@ -264,6 +271,7 @@ public partial class SchedulerWindow : Window
             };
             await _service.SaveScheduleAsync(schedule);
             _selectedScheduleId = schedule.ScheduleId;
+            SetStatus($"Horaire enregistré : {schedule.ScheduleId} ({schedule.Name}).");
             AppendOutput($"Horaire enregistré : {schedule.ScheduleId} ({schedule.Name}).");
             await RefreshAsync();
             UpdateHeader();
@@ -287,6 +295,7 @@ public partial class SchedulerWindow : Window
         try
         {
             var deleted = await _service.DeleteScheduleAsync(row.ScheduleId);
+            SetStatus(deleted ? $"Horaire supprimé : {row.ScheduleId}." : $"Horaire déjà absent : {row.ScheduleId}.");
             AppendOutput(deleted ? $"Horaire supprimé : {row.ScheduleId}." : $"Horaire déjà absent : {row.ScheduleId}.");
             _selectedScheduleId = null;
             await RefreshAsync();

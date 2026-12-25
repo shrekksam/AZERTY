@@ -11,7 +11,7 @@ Date de verification : 2026-12-25. Statut : **en attente de validation humaine**
 | Migration 004 | OK | Tables `Schedules` et `Jobs`, index unique sur le nom (sans casse), index statut et horaire ; base neuve et mise a niveau v3 -> v4 avec donnees conservees. |
 | Depots SQLite | OK | `ScheduleRepository` et `JobRepository` conformes a `IScheduleRepository` et `IJobRepository` ; validation des entrees, `KeyNotFoundException` sur mise a jour absente. |
 | Concurrence | OK | Migrations concurrentes (`BEGIN IMMEDIATE` + re-verification) appliquees une seule fois ; ecritures/lectures concurrentes sans perte ; annulations concurrentes ; ticks concurrents sans double demarrage. |
-| Interface WPF | OK (compilee) | Fenetre `SchedulerWindow` ouverte depuis « Planificateur » dans MainWindow : liste des horaires, formulaire d'ajout/modification/suppression, file de taches, pause/reprise, passe manuelle, annulation, execution immediate, journal ; execution reelle desactivee par defaut (case a cocher explicite). Interface non ouverte a l'ecran. |
+| Interface WPF | OK (verifiee a l'ecran le 2026-12-25) | Fenetre `SchedulerWindow` ouverte depuis « Planificateur » dans MainWindow : ajout d'horaires, file de taches, pause/reprise, passe manuelle, annulation, journal, execution reelle desactivee par defaut. Corrections faites apres verification : en-tetes et cases a cocher lisibles, formulaire complet sans defilement force, boutons non etires, statut mis a jour apres enregistrement, colonnes ajustees et nom de fichier du workflow. |
 | Mode apercu par defaut | OK | `WorkflowJobExecutor` laisse le job en attente si l'execution reelle n'est pas autorisee ou si le runtime MCP n'est pas connecte ; le moteur ne rejoue aucune action. |
 
 ## Lots livres
@@ -37,7 +37,7 @@ Date de verification : 2026-12-25. Statut : **en attente de validation humaine**
 
 ## Limites connues a la porte v1.9
 
-- Aucun test reel LDPlayer, ADB ou WPF (fenetres) dans cet environnement ; la fenetre Planificateur n'a pas ete ouverte a l'ecran.
+- Aucun test reel LDPlayer ou ADB dans cet environnement ; la fenetre Planificateur a ete verifiee a l'ecran en mode apercu, sans emulateur connecte.
 - Le planificateur ne tourne que tant que la fenetre Planificateur est ouverte (pas de service d'arriere-plan permanent).
 - `WorkflowJobExecutor` execute les workflows sequentiels v1.6 via le moteur existant ; il ne branche pas encore `ControlFlowEngine` (graphe) et necessite un runtime MCP connecte.
 - L'interface d'execution reste en mode apercu par defaut : l'execution reelle exige la case « Autoriser l'execution reelle ».
