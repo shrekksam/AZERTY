@@ -63,13 +63,15 @@ public sealed class ActionJournalRepository(SqliteConnectionFactory factory) : I
         RequireText(actionId, nameof(actionId));
         await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = state == ActionState.Confirmed
-            ? "UPDATE ActionJournal SET ActionState = $state, ConfirmedAt = $confirmedAt WHERE ActionId = $actionId;"
-            : "UPDATE ActionJournal SET ActionState = $state WHERE ActionId = $actionId;";
+        command.CommandText = """
+            UPDATE ActionJournal
+            SET ActionState = $state,
+                ConfirmedAt = CASE WHEN $state = 'Confirmed' THEN COALESCE(ConfirmedAt, $confirmedAt) ELSE NULL END
+            WHERE ActionId = $actionId;
+            """;
         command.Parameters.AddWithValue("$state", state.ToString());
+        command.Parameters.AddWithValue("$confirmedAt", DbValue(DateTimeOffset.UtcNow));
         command.Parameters.AddWithValue("$actionId", actionId);
-        if (state == ActionState.Confirmed)
-            command.Parameters.AddWithValue("$confirmedAt", DbValue(DateTimeOffset.UtcNow));
         var affected = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
         if (affected == 0)
             throw new KeyNotFoundException($"Action '{actionId}' introuvable dans le journal.");
