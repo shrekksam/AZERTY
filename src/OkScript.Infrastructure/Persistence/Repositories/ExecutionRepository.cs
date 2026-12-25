@@ -1,10 +1,16 @@
 using Microsoft.Data.Sqlite;
+using OkScript.Application.Persistence;
 using static OkScript.Infrastructure.Persistence.Repositories.PersistenceHelpers;
 
 namespace OkScript.Infrastructure.Persistence.Repositories;
 
-public sealed class ExecutionRepository(SqliteConnectionFactory factory)
+public sealed class ExecutionRepository(SqliteConnectionFactory factory) : IExecutionRepository
 {
+    private const string SelectColumns = """
+        ExecutionId, WorkflowId, WorkflowVersion, DeviceSerial, State, CurrentNodeId,
+        StartedAt, FinishedAt, ErrorCode, ErrorMessage, CreatedAt, UpdatedAt
+        """;
+
     private readonly SqliteConnectionFactory _factory = factory ?? throw new ArgumentNullException(nameof(factory));
 
     public async Task SaveAsync(ExecutionRecord execution, CancellationToken cancellationToken = default)
@@ -56,11 +62,7 @@ public sealed class ExecutionRepository(SqliteConnectionFactory factory)
         RequireText(executionId, nameof(executionId));
         await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT ExecutionId, WorkflowId, WorkflowVersion, DeviceSerial, State, CurrentNodeId,
-                   StartedAt, FinishedAt, ErrorCode, ErrorMessage, CreatedAt, UpdatedAt
-            FROM Executions WHERE ExecutionId = $executionId;
-            """;
+        command.CommandText = $"SELECT {SelectColumns} FROM Executions WHERE ExecutionId = $executionId;";
         command.Parameters.AddWithValue("$executionId", executionId);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ReadAsync(cancellationToken).ConfigureAwait(false) ? Map(reader) : null;
@@ -70,13 +72,32 @@ public sealed class ExecutionRepository(SqliteConnectionFactory factory)
     {
         await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT ExecutionId, WorkflowId, WorkflowVersion, DeviceSerial, State, CurrentNodeId,
-                   StartedAt, FinishedAt, ErrorCode, ErrorMessage, CreatedAt, UpdatedAt
+        command.CommandText = $"""
+            SELECT {SelectColumns}
             FROM Executions
             WHERE lower(State) IN ('running', 'waiting', 'interrupted')
             ORDER BY CreatedAt, ExecutionId;
             """;
+        return await ReadListAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<IReadOnlyList<ExecutionRecord>> GetByDeviceAsync(string deviceSerial, CancellationToken cancellationToken = default)
+    {
+        RequireText(deviceSerial, nameof(deviceSerial));
+        await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"""
+            SELECT {SelectColumns}
+            FROM Executions
+            WHERE DeviceSerial = $deviceSerial
+            ORDER BY CreatedAt DESC, ExecutionId;
+            """;
+        command.Parameters.AddWithValue("$deviceSerial", deviceSerial);
+        return await ReadListAsync(command, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<IReadOnlyList<ExecutionRecord>> ReadListAsync(SqliteCommand command, CancellationToken cancellationToken)
+    {
         var results = new List<ExecutionRecord>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))

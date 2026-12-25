@@ -1,4 +1,4 @@
-namespace OkScript.Infrastructure.Persistence.Repositories;
+namespace OkScript.Application.Persistence;
 
 public enum ActionState
 {

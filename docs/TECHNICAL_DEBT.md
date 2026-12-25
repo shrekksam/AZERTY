@@ -14,7 +14,7 @@
 | TD-03 | Workflows | [x] 17.1-17.3 : graphe, conditions, IF/ELSE, LOOP borne, WAIT et VERIFY livres ; compilation et edition graphique restent a faire. | 17.5 - 17.6 |
 | TD-04 | Workflows | Modele de graphe et variables isolees livres (17.1) ; conditions, boucles et editeur graphique encore absents. | 17.2 - 17.6 |
 | TD-05 | Vision | [x] 17.4 : service vision/OCR avec serial, seuil, timeout, annulation et handler Python ; capture reelle LDPlayer non testee. | 17.4 |
-| TD-06 | Persistance | Partiel (18.1-18.2) : base SQLite, migrations 001-003, depots execution/checkpoint/journal/evenements et tests de migration livres. Restent `RecoveryEngine` (18.4) et tests etendus (18.5). | 18.1 - 18.5 |
+| TD-06 | Persistance | Partiel (18.1-18.3) : base SQLite, migrations 001-003, contrats et depots execution/checkpoint/journal/evenements livres. Restent `RecoveryEngine` (18.4) et tests etendus (18.5). | 18.1 - 18.5 |
 | TD-07 | Planification | Aucun scheduler ni dependances de taches. | 19.1 - 19.4 |
 | TD-08 | MCP | `McpClient` utilise un timeout HTTP fixe de 30 s ; pas de decouverte dynamique multiprocessus, ni moniteur de sante. | 20.5 |
 | TD-09 | Securite | Masquage limite a deux regex dans `DiagnosticLogger` ; pas de DPAPI, ni validation de chemins/commandes centralisee. | 20.3 |

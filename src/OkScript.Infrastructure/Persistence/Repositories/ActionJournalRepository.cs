@@ -1,10 +1,16 @@
 using Microsoft.Data.Sqlite;
+using OkScript.Application.Persistence;
 using static OkScript.Infrastructure.Persistence.Repositories.PersistenceHelpers;
 
 namespace OkScript.Infrastructure.Persistence.Repositories;
 
-public sealed class ActionJournalRepository(SqliteConnectionFactory factory)
+public sealed class ActionJournalRepository(SqliteConnectionFactory factory) : IActionJournalRepository
 {
+    private const string SelectColumns = """
+        ActionId, ExecutionId, DeviceSerial, NodeId, ActionType, ActionState,
+        RequestJson, ResultJson, PreparedAt, SubmittedAt, ConfirmedAt, ErrorMessage
+        """;
+
     private readonly SqliteConnectionFactory _factory = factory ?? throw new ArgumentNullException(nameof(factory));
 
     public async Task AppendAsync(ActionJournalEntry entry, CancellationToken cancellationToken = default)
@@ -41,6 +47,17 @@ public sealed class ActionJournalRepository(SqliteConnectionFactory factory)
         await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<ActionJournalEntry?> GetAsync(string actionId, CancellationToken cancellationToken = default)
+    {
+        RequireText(actionId, nameof(actionId));
+        await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT {SelectColumns} FROM ActionJournal WHERE ActionId = $actionId;";
+        command.Parameters.AddWithValue("$actionId", actionId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+        return await reader.ReadAsync(cancellationToken).ConfigureAwait(false) ? Map(reader) : null;
+    }
+
     public async Task UpdateStateAsync(string actionId, ActionState state, CancellationToken cancellationToken = default)
     {
         RequireText(actionId, nameof(actionId));
@@ -53,45 +70,64 @@ public sealed class ActionJournalRepository(SqliteConnectionFactory factory)
         command.Parameters.AddWithValue("$actionId", actionId);
         if (state == ActionState.Confirmed)
             command.Parameters.AddWithValue("$confirmedAt", DbValue(DateTimeOffset.UtcNow));
-        await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        var affected = await command.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+        if (affected == 0)
+            throw new KeyNotFoundException($"Action '{actionId}' introuvable dans le journal.");
     }
 
-    public async Task<IReadOnlyList<ActionJournalEntry>> GetUnresolvedAsync(string executionId, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<ActionJournalEntry>> GetUnresolvedAsync(string executionId, CancellationToken cancellationToken = default) =>
+        QueryAsync(executionId,
+            $"""
+            SELECT {SelectColumns}
+            FROM ActionJournal
+            WHERE ExecutionId = $executionId AND ActionState IN ('Prepared', 'Submitted', 'Unknown')
+            ORDER BY PreparedAt, rowid;
+            """,
+            cancellationToken);
+
+    public Task<IReadOnlyList<ActionJournalEntry>> GetByExecutionAsync(string executionId, CancellationToken cancellationToken = default) =>
+        QueryAsync(executionId,
+            $"""
+            SELECT {SelectColumns}
+            FROM ActionJournal
+            WHERE ExecutionId = $executionId
+            ORDER BY PreparedAt, rowid;
+            """,
+            cancellationToken);
+
+    private async Task<IReadOnlyList<ActionJournalEntry>> QueryAsync(string executionId, string sql, CancellationToken cancellationToken)
     {
         RequireText(executionId, nameof(executionId));
         await using var connection = await _factory.OpenAsync(cancellationToken).ConfigureAwait(false);
         await using var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT ActionId, ExecutionId, DeviceSerial, NodeId, ActionType, ActionState,
-                   RequestJson, ResultJson, PreparedAt, SubmittedAt, ConfirmedAt, ErrorMessage
-            FROM ActionJournal
-            WHERE ExecutionId = $executionId AND ActionState IN ('Prepared', 'Submitted', 'Unknown')
-            ORDER BY PreparedAt, ActionId;
-            """;
+        command.CommandText = sql;
         command.Parameters.AddWithValue("$executionId", executionId);
         var results = new List<ActionJournalEntry>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-        {
-            var stateText = reader.GetString(5);
-            if (!Enum.TryParse<ActionState>(stateText, ignoreCase: true, out var state))
-                state = ActionState.Unknown;
-            results.Add(new ActionJournalEntry
-            {
-                ActionId = reader.GetString(0),
-                ExecutionId = reader.GetString(1),
-                DeviceSerial = reader.GetString(2),
-                NodeId = reader.GetString(3),
-                ActionType = reader.GetString(4),
-                ActionState = state,
-                RequestJson = GetNullableString(reader, 6),
-                ResultJson = GetNullableString(reader, 7),
-                PreparedAt = GetDate(reader, 8),
-                SubmittedAt = GetNullableDate(reader, 9),
-                ConfirmedAt = GetNullableDate(reader, 10),
-                ErrorMessage = GetNullableString(reader, 11)
-            });
-        }
+            results.Add(Map(reader));
         return results;
+    }
+
+    private static ActionJournalEntry Map(SqliteDataReader reader)
+    {
+        var stateText = reader.GetString(5);
+        if (!Enum.TryParse<ActionState>(stateText, ignoreCase: true, out var state))
+            state = ActionState.Unknown;
+        return new ActionJournalEntry
+        {
+            ActionId = reader.GetString(0),
+            ExecutionId = reader.GetString(1),
+            DeviceSerial = reader.GetString(2),
+            NodeId = reader.GetString(3),
+            ActionType = reader.GetString(4),
+            ActionState = state,
+            RequestJson = GetNullableString(reader, 6),
+            ResultJson = GetNullableString(reader, 7),
+            PreparedAt = GetDate(reader, 8),
+            SubmittedAt = GetNullableDate(reader, 9),
+            ConfirmedAt = GetNullableDate(reader, 10),
+            ErrorMessage = GetNullableString(reader, 11)
+        };
     }
 }

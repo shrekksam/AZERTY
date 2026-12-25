@@ -1,14 +1,9 @@
+using OkScript.Application.Persistence;
+
 namespace OkScript.Infrastructure.Persistence;
 
-public sealed record DatabaseInitializationResult(
-    string DatabasePath,
-    int PreviousVersion,
-    int CurrentVersion,
-    IReadOnlyList<int> AppliedVersions,
-    int LatestSupportedVersion);
-
 /// <summary>Initializes the local SQLite database without overwriting existing data.</summary>
-public sealed class DatabaseInitializer
+public sealed class DatabaseInitializer : IPersistenceInitializer
 {
     private readonly SqliteConnectionFactory _factory;
     private readonly DatabaseMigrationRunner _runner;

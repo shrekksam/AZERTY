@@ -1,9 +1,9 @@
-using Microsoft.Data.Sqlite;
+using OkScript.Application.Persistence;
 using static OkScript.Infrastructure.Persistence.Repositories.PersistenceHelpers;
 
 namespace OkScript.Infrastructure.Persistence.Repositories;
 
-public sealed class ExecutionEventRepository(SqliteConnectionFactory factory)
+public sealed class ExecutionEventRepository(SqliteConnectionFactory factory) : IExecutionEventRepository
 {
     private readonly SqliteConnectionFactory _factory = factory ?? throw new ArgumentNullException(nameof(factory));
 

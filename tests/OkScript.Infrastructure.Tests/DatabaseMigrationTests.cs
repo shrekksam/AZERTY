@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using OkScript.Application.Persistence;
 using OkScript.Infrastructure.Persistence;
 using OkScript.Infrastructure.Persistence.Migrations;
 using OkScript.Infrastructure.Persistence.Repositories;

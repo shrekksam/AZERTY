@@ -13,7 +13,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-17.6 | 1.7 | Editeur graphique WPF | done | Modele d'edition, ViewModels, controles WPF, fenetre editeur, navigation, 10 tests ; interface non vue visuellement. |
 | LOT-18.1 | 1.8 | Infrastructure SQLite | done | Microsoft.Data.Sqlite 8.0.11 epingle, base dans `%LOCALAPPDATA%\OkScriptHybrid\data\okscript.db`, runner transactionnel, initialiseur, depots, 8 tests de migration. |
 | LOT-18.2 | 1.8 | Migrations SQL | done | Livre avec 18.1 sur demande explicite : migrations 001 (Executions, ExecutionEvents), 002 (ActionJournal), 003 (Checkpoints), idempotence et rollback testes. |
-| LOT-18.3 | 1.8 | Contrats de persistance | pending | |
+| LOT-18.3 | 1.8 | Contrats de persistance | done | Modeles et interfaces dans `OkScript.Application.Persistence` (`IExecutionRepository`, `ICheckpointRepository`, `IActionJournalRepository`, `IExecutionEventRepository`, `IPersistenceInitializer`) ; depots SQLite et initialiseur conformes ; 10 tests de contrat. |
 | LOT-18.4 | 1.8 | RecoveryEngine | pending | |
 | LOT-18.5 | 1.8 | Tests | pending | |
 | LOT-19.1 | 1.9 | Modeles | pending | |
@@ -41,6 +41,12 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 ## Porte v1.6 -> v1.7
 
 Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 avertissement, 125 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-18.1 demarre. Voir `docs/GATE-v1.7.md`.
+
+## Validation executee (LOT-18.3)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 143/143 (10 nouveaux tests de contrat). Tests Python : 13/13.
+- Contrats verifies via les interfaces : initialisation idempotente, aller-retour des 4 modeles, upsert d'execution, executions interrompues/filtre par appareil, isolation des checkpoints par execution et serial, actions non resolues (Prepared/Submitted/Unknown), action absente -> `KeyNotFoundException`, evenements ordonnes, validation des entrees, cles etrangeres.
 
 ## Validation executee (LOT-18.1)
 
