@@ -17,7 +17,7 @@ Journal des lots. Un lot n'est marque `done` que si build Debug/Release sans ave
 | LOT-18.4 | 1.8 | RecoveryEngine | done | `Application/Recovery` : analyse des executions interrompues, propositions Resume/Restart/Verify/Examine, validation du dernier checkpoint par execution et serial, restauration du contexte, actions non resolues jamais rejouees ; 19 tests. |
 | LOT-18.5 | 1.8 | Tests | done | `PersistenceExtendedTests` : base corrompue, migration v1 -> v3, reprise apres reouverture, coherence checkpoints/journal, cles etrangeres ; 10 tests ; `ConfirmedAt` nettoye hors etat Confirmed. |
 | LOT-19.1 | 1.9 | Modeles | done | `Application/Scheduling` : horaires (once/interval/daily, DST), statuts de taches, priorites, limites de ressources, graphe de dependances, validation ; 18 tests. |
-| LOT-19.2 | 1.9 | Moteur | pending | |
+| LOT-19.2 | 1.9 | Moteur | done | `Application/Scheduling` : contrats (`IScheduleRepository`, `IJobRepository`, `ISchedulerDeviceInventory`, `IJobExecutor`) et `TaskSchedulerEngine` (tick serialise, priorites, limites globales/par appareil, affectation auto, dependances, pause, annulation, reprise au demarrage) ; 23 tests avec depots en memoire. |
 | LOT-19.3 | 1.9 | Migration 004 | pending | |
 | LOT-19.4 | 1.9 | Concurrence et interface | pending | |
 | LOT-20.0 | 2.0 | Migration .NET 10 | pending | |
@@ -45,6 +45,12 @@ Verifiee le 2026-12-25 : inventaire, modele commun, compatibilite JSON, build 0 
 ## Porte v1.7 -> v1.8
 
 Verifiee le 2026-12-25 : base SQLite versionnee, migrations 001-003, contrats et depots, `RecoveryEngine`, build 0 avertissement, 172 tests .NET, 13 tests Python. **Validee par l'utilisateur** ; LOT-19.1 demarre. Voir `docs/GATE-v1.8.md`.
+
+## Validation executee (LOT-19.2)
+
+- Build Debug/Release : 0 avertissement, 0 erreur.
+- Tests .NET : 218/218 (23 nouveaux tests du moteur de planification). Tests Python : 13/13.
+- Verifie : declenchement once/interval/future, pas d'accumulation (un seul job actif par horaire), limite globale de concurrence, affectation automatique (appareil libre ou erreur), appareil explicite indisponible/occupe, priorite, dependances (attente, echec, dependance introuvable), RunNow (refus si bloque), annulation d'un job en attente ou en cours, StayPending, exception de l'executeur, Initialize (requeue des jobs Running), pause/reprise, ticks concurrents sans double demarrage.
 
 ## Validation executee (LOT-19.1)
 
