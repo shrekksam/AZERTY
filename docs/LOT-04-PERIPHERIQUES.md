@@ -26,7 +26,7 @@ La propriété `device_manager` est initialisée par le runtime ok-script (`ok/_
 - La capture appelle l'outil `screenshot` existant : elle capture la cible sélectionnée
   dans la configuration ok-script, pas l'appareil sélectionné dans la liste WPF.
 - Aucune sélection de périphérique n'est modifiée par cette extension.
-- Aucun IMEI ni objet Python interne n'est exporté.
+- Aucun IMEI, aucune adresse de périphérique ni objet Python interne n'est exporté.
 - Une capture individuelle ADB/émulateur nécessitera un outil source distinct, fondé
   sur le backend de capture effectivement choisi par ok-script. Elle n'est pas simulée ici.
 

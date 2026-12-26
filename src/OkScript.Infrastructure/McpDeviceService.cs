@@ -9,12 +9,11 @@ public sealed record McpDevice
     public string Name { get; init; } = "";
     public string Kind { get; init; } = "unknown";
     public bool Connected { get; init; }
-    public string Address { get; init; } = "";
     public string Resolution { get; init; } = "";
     public int? PlayerId { get; init; }
 
     public override string ToString() =>
-        $"{(Connected ? "●" : "○")} {Name} [{Kind}]  {Resolution}  {Address}";
+        $"{(Connected ? "●" : "○")} {Name} [{Kind}]  {Resolution}";
 }
 
 /// <summary>Accès aux outils périphériques ajoutés par l'extension Python optionnelle.</summary>
