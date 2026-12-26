@@ -1,0 +1,15 @@
+{
+  "name": "azert-azert/azerty",
+  "dependencies": {},
+  "loops": {
+    "nrx": {
+      "displayName": "Nrx",
+      "actions": {
+        "run": {
+          "skill": "sharaf/agent-prompt-engineer#agent-prompt-engineer",
+          "instructions": "{\n  \"schedules\": {\n    \"code-review\": {\n      \"action\": {\n        \"skill\": \"tessl/code-review#code-review\"\n      },\n      \"cron\": \"0 9 * * 1\"\n    }\n  }\n}"
+        }
+      }
+    }
+  }
+}
