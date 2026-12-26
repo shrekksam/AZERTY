@@ -1,0 +1,27 @@
+{
+  "name": "azert-azert/azerty",
+  "dependencies": {},
+  "loops": {
+    "okscript": {
+      "displayName": "OKSCRIPT",
+      "actions": {
+        "run": {
+          "skill": "sharaf/agent-prompt-engineer#agent-prompt-engineer",
+          "environment": "azerty-env"
+        },
+        "action-2": {
+          "skill": "sharaf/software-architecture-audit#software-architecture-audit",
+          "environment": "azerty-env"
+        }
+      }
+    },
+    "ssd": {
+      "displayName": "Ssd",
+      "actions": {
+        "run": {
+          "skill": "sharaf/agent-prompt-engineer#agent-prompt-engineer"
+        }
+      }
+    }
+  }
+}
