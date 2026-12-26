@@ -15,8 +15,8 @@ def register_device_tools(mcp: Any, device_manager: Any) -> None:
     def list_devices() -> dict[str, Any]:
         """Return the current DeviceManager inventory without changing selection.
 
-        Fields are deliberately allow-listed; hardware identifiers and internal
-        objects are not serialized.
+        Fields are deliberately allow-listed; hardware identifiers (including
+        device addresses) and internal objects are not serialized.
         """
         manager = device_manager
         if manager is None:
@@ -28,11 +28,10 @@ def register_device_tools(mcp: Any, device_manager: Any) -> None:
             if not isinstance(item, dict):
                 continue
             devices.append({
-                "id": str(item.get("address") or item.get("nick") or f"device-{index}"),
+                "id": str(item.get("nick") or f"device-{index}"),
                 "name": str(item.get("nick") or item.get("device") or "Unknown device"),
                 "kind": str(item.get("device") or "unknown"),
                 "connected": bool(item.get("connected", False)),
-                "address": str(item.get("address") or ""),
                 "resolution": str(item.get("resolution") or ""),
                 "player_id": item.get("player_id"),
             })

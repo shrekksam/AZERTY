@@ -19,7 +19,7 @@ public sealed class McpDeviceServiceTests
     [Fact]
     public void DeviceRecordDeserializesSnakeCasePayload()
     {
-        const string json = """{"id":"127.0.0.1:5555","name":"LDPlayer","kind":"adb","connected":true,"address":"127.0.0.1:5555","resolution":"720x1280","player_id":-1}""";
+        const string json = """{"id":"LDPlayer","name":"LDPlayer","kind":"adb","connected":true,"resolution":"720x1280","player_id":-1}""";
         var device = JsonSerializer.Deserialize<McpDevice>(json,
             new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.NotNull(device);
