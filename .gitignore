@@ -7,3 +7,6 @@ __pycache__/
 *.user
 artifacts/
 publish/
+# ok-script / MCP (logs/ contient le jeton d'acces)
+/logs/
+/configs/
